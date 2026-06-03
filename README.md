@@ -29,10 +29,13 @@ GDS 토큰 수정 → release 발행 → CI에서 extract + build → GitHub Pac
 ## 로컬 개발
 
 ```bash
-npm install
-npm run dev      # tsx로 서버 직접 실행
-npm run build    # dist/ 생성
+pnpm install
+pnpm dev      # tsx로 서버 직접 실행
+pnpm build    # dist/ 생성
 ```
+
+> Node 버전은 `.node-version`(22)에 고정돼 있습니다. fnm/mise/nvm 모두 이 파일을 읽어
+> 자동으로 버전을 맞춥니다. 패키지 매니저는 `packageManager` 필드로 pnpm에 고정됩니다.
 
 ## 토큰 소스 연결 (TODO)
 

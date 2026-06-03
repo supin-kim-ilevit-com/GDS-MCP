@@ -10,11 +10,15 @@
     "dist",
     "data"
   ],
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@11.5.1",
   "scripts": {
     "extract": "tsx scripts/extract-metadata.ts",
     "build": "tsc",
     "dev": "tsx src/index.ts",
-    "prepublishOnly": "npm run extract && npm run build"
+    "prepublishOnly": "pnpm run extract && pnpm run build"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
