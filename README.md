@@ -2,29 +2,29 @@
 
 Levit 디자인 시스템(GDS) 메타데이터를 AI 코딩 도구(Claude Code, Cursor 등)에 노출하는 MCP 서버입니다.
 
-컴포넌트 스펙·디자인 토큰·가이드라인을 **단일 진실 공급원(SSOT)** 으로 두고, AI 도구가 항상 최신 스펙을 조회하도록 만들어 존재하지 않는 prop을 환각하거나 토큰을 하드코딩하는 문제를 줄이는 것이 목표입니다.
+신규 입사자나 AI 에이전트가 "우리 GDS에 어떤 색상이 있어?", "이 #F7F8F9 무슨 토큰이야?", "Badge 어떻게 써야 해?" 같은 질문을 했을 때, 항상 최신 디자인 시스템 정의를 기준으로 답하게 만드는 것이 목표입니다.
 
 ## 제공 도구
 
-| Tool | 설명 |
+| Tool | 시나리오 |
 | --- | --- |
-| `search_components` | 컴포넌트를 이름/키워드로 검색 |
-| `get_component_spec` | 특정 컴포넌트의 props·variant·예시 반환 |
-| `get_design_tokens` | 카테고리별 디자인 토큰 값 반환 |
-| `get_guideline` | 접근성·사용 규칙 등 가이드라인 조회 |
+| `list_color_tokens` | "컬러 토큰 어떤 게 있어?" — 전체 목록(이름·값·설명) |
+| `get_color_token` | "gray-10 값이 뭐야?" — 이름으로 단건 조회 |
+| `find_token_by_value` | "이 #F7F8F9 무슨 토큰이야?" — hex 역검색 (표기 차이 흡수) |
+| `get_component_usage` | "Badge 어떻게 써?" — 컴포넌트 사용 규칙 + 스펙 |
+
+`find_token_by_value`는 `#FFF` / `#FFFFFF` / 대소문자 / `#` 유무를 정규화해서 비교하므로,
+디자인 시안이나 코드에서 발견한 hex를 그대로 넣어도 매칭됩니다.
 
 ## 동작 방식
 
 서버(`src/index.ts`)는 `data/design-system.json`을 **읽기만** 합니다.
 그 파일은 `scripts/extract-metadata.ts`가 디자인 시스템의 실제 소스
-(Style Dictionary 토큰 / Storybook argTypes / API Extractor)로부터 생성합니다.
+(Figma 변수 export 또는 Style Dictionary 산출물)로부터 생성합니다.
 
 ```
-GDS 수정 → release 발행 → CI에서 extract + build → GitHub Packages publish → 팀원은 npx로 최신 실행
+GDS 토큰 수정 → release 발행 → CI에서 extract + build → GitHub Packages publish → 팀원은 npx로 최신 실행
 ```
-
-`prepublishOnly` 훅이 publish 직전에 `extract`와 `build`를 자동 실행하므로,
-배포되는 패키지에는 항상 최신 메타데이터가 포함됩니다.
 
 ## 로컬 개발
 
@@ -34,17 +34,24 @@ npm run dev      # tsx로 서버 직접 실행
 npm run build    # dist/ 생성
 ```
 
+## 토큰 소스 연결 (TODO)
+
+`scripts/extract-metadata.ts`의 `TOKENS_SOURCE` 경로를 실제 GDS 빌드 산출물로 교체하면 됩니다.
+Style Dictionary 트리(`{ color: { gray: { "10": { value, comment } } } }`)를
+`gray-10` 형태로 평탄화하는 변환이 포함되어 있습니다.
+소스가 연결되기 전까지는 `data/design-system.json`의 샘플 값으로 동작합니다.
+
 ## 팀원 사용법
 
 private 패키지이므로 `read:packages` 스코프를 가진 personal access token이 필요합니다.
-홈 디렉토리 `~/.npmrc`에 추가:
+홈 디렉토리 `~/.npmrc`:
 
 ```
 @supin-kim-ilevit-com:registry=https://npm.pkg.github.com
 //npm.pkg.github.com/:_authToken=<개인 PAT>
 ```
 
-MCP 클라이언트 설정(예: Claude Code)에 등록:
+MCP 클라이언트 설정(예: Claude Code):
 
 ```json
 {
@@ -56,9 +63,3 @@ MCP 클라이언트 설정(예: Claude Code)에 등록:
   }
 }
 ```
-
-## 메타데이터 소스 연결 (TODO)
-
-`scripts/extract-metadata.ts`의 `extractTokens` / `extractComponents`를
-실제 GDS 빌드 산출물 경로에 맞춰 채우면 됩니다. 소스가 연결되기 전까지는
-`data/design-system.json`의 샘플 데이터로 동작합니다.
