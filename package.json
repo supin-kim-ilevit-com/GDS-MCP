@@ -1,0 +1,37 @@
+{
+  "name": "@supin-kim-ilevit-com/gds-mcp",
+  "version": "0.1.0",
+  "description": "MCP server exposing Levit GDS (design system) metadata to AI coding tools.",
+  "type": "module",
+  "bin": {
+    "gds-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "data"
+  ],
+  "scripts": {
+    "extract": "tsx scripts/extract-metadata.ts",
+    "build": "tsc",
+    "dev": "tsx src/index.ts",
+    "prepublishOnly": "npm run extract && npm run build"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/supin-kim-ilevit-com/GDS-MCP-.git"
+  },
+  "license": "UNLICENSED",
+  "private": false,
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.4.0",
+    "@types/node": "^20.11.0"
+  }
+}

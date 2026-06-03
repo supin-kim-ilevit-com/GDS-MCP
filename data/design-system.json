@@ -1,0 +1,92 @@
+{
+  "version": "0.1.0",
+  "components": [
+    {
+      "name": "Badge",
+      "description": "상태나 카테고리를 짧게 표시하는 라벨 컴포넌트.",
+      "props": [
+        {
+          "name": "variant",
+          "type": "'default' | 'success' | 'warning' | 'danger'",
+          "required": false,
+          "description": "배지의 의미적 색상. 기본값은 default."
+        },
+        {
+          "name": "size",
+          "type": "'sm' | 'md'",
+          "required": false,
+          "description": "배지 크기. 기본값은 md."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "배지에 표시할 내용."
+        }
+      ],
+      "variants": ["default", "success", "warning", "danger"],
+      "examples": [
+        "<Badge variant=\"success\">활성</Badge>",
+        "<Badge variant=\"danger\" size=\"sm\">만료</Badge>"
+      ]
+    },
+    {
+      "name": "Button",
+      "description": "기본 액션 버튼 컴포넌트.",
+      "props": [
+        {
+          "name": "variant",
+          "type": "'primary' | 'secondary' | 'ghost'",
+          "required": false,
+          "description": "버튼 스타일. 기본값은 primary."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "비활성화 여부."
+        },
+        {
+          "name": "onClick",
+          "type": "() => void",
+          "required": false,
+          "description": "클릭 핸들러."
+        }
+      ],
+      "variants": ["primary", "secondary", "ghost"],
+      "examples": ["<Button variant=\"primary\" onClick={handleSave}>저장</Button>"]
+    }
+  ],
+  "tokens": {
+    "color": {
+      "primary": "#3B82F6",
+      "danger": "#EF4444",
+      "success": "#22C55E",
+      "text-primary": "#111827",
+      "text-secondary": "#6B7280"
+    },
+    "spacing": {
+      "xs": "4px",
+      "sm": "8px",
+      "md": "16px",
+      "lg": "24px",
+      "xl": "32px"
+    },
+    "typography": {
+      "body": "14px/1.5 'Pretendard', sans-serif",
+      "heading": "20px/1.4 'Pretendard', sans-serif"
+    }
+  },
+  "guidelines": [
+    {
+      "id": "a11y-color-contrast",
+      "title": "색상 대비 (접근성)",
+      "content": "텍스트와 배경의 명도 대비는 WCAG AA 기준 최소 4.5:1을 만족해야 합니다. 큰 텍스트(18pt 이상)는 3:1까지 허용됩니다. text-secondary 토큰은 흰 배경에서만 사용하세요."
+    },
+    {
+      "id": "component-error-handling",
+      "title": "컴포넌트 에러 처리 원칙",
+      "content": "UI 컴포넌트는 잘못된 prop에 대해 throw Error를 하지 않습니다. 대신 안전한 기본값으로 폴백하고, 개발 환경에서만 console.warn으로 경고합니다. 런타임 크래시는 사용자 경험을 해칩니다."
+    }
+  ]
+}
