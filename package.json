@@ -16,9 +16,11 @@
   "packageManager": "pnpm@11.5.1",
   "scripts": {
     "extract": "tsx scripts/extract-metadata.ts",
+    "validate:metadata": "tsx scripts/validate-metadata.ts",
+    "smoke": "tsx scripts/smoke-test.ts",
     "build": "tsc",
     "dev": "tsx src/index.ts",
-    "prepublishOnly": "pnpm run extract && pnpm run build"
+    "prepublishOnly": "pnpm run extract && pnpm run validate:metadata && pnpm run build"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"

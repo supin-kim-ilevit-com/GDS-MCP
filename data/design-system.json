@@ -3,29 +3,1719 @@
   "components": [
     {
       "name": "Badge",
-      "description": "상태나 카테고리를 짧게 표시하는 라벨 컴포넌트.",
+      "description": "컨텐츠에 대한 알림, 개수, 상태 정보 등을 표시합니다. Figma node 1163:16935에서 확인된 컴포넌트.",
       "props": [
-        { "name": "variant", "type": "'default' | 'success' | 'warning' | 'danger'", "required": false, "description": "배지의 의미적 색상. 기본값은 default." },
-        { "name": "size", "type": "'sm' | 'md'", "required": false, "description": "배지 크기. 기본값은 md." },
-        { "name": "children", "type": "ReactNode", "required": true, "description": "배지에 표시할 내용." }
+        {
+          "name": "variant",
+          "type": "'default' | 'dot'",
+          "required": false,
+          "description": "실제 GDS 코드 prop. 텍스트/숫자 배지는 default, 알림 점은 dot을 사용합니다."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "실제 GDS 코드 prop. 숫자, 짧은 텍스트, 아이콘을 직접 표시할 때 사용합니다. count와 동시에 쓰지 않습니다."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "required": false,
+          "description": "실제 GDS 코드 prop. 숫자 배지에 사용하며 max 초과 시 max+로 표시됩니다."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "description": "실제 GDS 코드 prop. count 사용 시 최대 표시값이며 기본값은 99입니다."
+        }
       ],
-      "variants": ["default", "success", "warning", "danger"],
-      "examples": ["<Badge variant=\"success\">활성</Badge>", "<Badge variant=\"danger\" size=\"sm\">만료</Badge>"],
-      "usage": "상태 표시 용도로만 사용합니다. 클릭 가능한 액션에는 Button을 쓰세요. 한 화면에 같은 variant의 Badge를 과도하게 노출하지 마세요(의미가 희석됩니다)."
+      "variants": ["default", "dot"],
+      "examples": [
+        "Figma type=counter는 실제 코드에서 <Badge count={...} /> 또는 <Badge>3</Badge>로 사용합니다.",
+        "Figma type=full은 실제 코드에서 <Badge>가득</Badge>로 사용합니다.",
+        "Figma type=notice는 실제 코드에서 <Badge variant='dot' />로 사용합니다."
+      ],
+      "usage": "Notice Badge의 경우 유저가 컨텐츠를 선택하고 탐색하면 사라집니다. 이외 발생 경우는 각 세부 지침을 따릅니다. 한자리 수의 경우 18px 원형으로 보여집니다.",
+      "codeUsage": {
+        "status": "Figma Badge node 1163:16935와 pattaya game-design-system/src/components/Badge/Badge.tsx 기준 사용법입니다.",
+        "usageType": "direct-component",
+        "recommendedUsage": "페이지에서는 import한 Badge를 직접 렌더링합니다. 숫자 알림은 count prop, 단순 알림점은 variant='dot', 짧은 상태 텍스트는 children을 사용합니다.",
+        "componentName": "Badge",
+        "importPath": "import { Badge } from '@wetripod/game-design-system'",
+        "api": [
+          "variant?: 'default' | 'dot'",
+          "count?: number",
+          "max?: number = 99",
+          "children?: ReactNode",
+          "className?: string"
+        ],
+        "whenToUse": [
+          "아이콘/버튼/컨텐츠 위에 알림 점만 표시할 때 variant='dot'을 사용합니다.",
+          "읽지 않은 개수처럼 숫자를 표시할 때 count prop을 사용합니다.",
+          "'가득', 'N', '!'처럼 짧은 상태를 표시할 때 children을 사용합니다."
+        ],
+        "avoid": [
+          "count와 children을 동시에 전달하지 않습니다.",
+          "텍스트 배지는 최대 2글자까지만 안정적으로 표시됩니다. 긴 문구는 Badge가 아니라 별도 라벨/텍스트 UI를 사용합니다.",
+          "Figma의 type prop은 실제 코드 API가 아니므로 <Badge type='counter' /> 형태로 쓰지 않습니다."
+        ],
+        "notes": [
+          "count가 max를 초과하면 기본적으로 99+처럼 표시됩니다.",
+          "숫자 배지는 한 자리일 때 18px 원형으로 표시됩니다.",
+          "notice/dot은 유저가 컨텐츠를 선택하고 탐색한 뒤 사라지는 상태 제어가 필요합니다."
+        ],
+        "sourceRefs": [
+          "packages/game-design-system/src/components/Badge/Badge.tsx",
+          "packages/game-design-system/src/stories/Badge.stories.tsx"
+        ],
+        "flatPattern": {
+          "name": "단일 Badge 호출",
+          "description": "실제 GDS 코드에서 바로 사용하는 Badge 패턴입니다.",
+          "example": "import { Badge } from '@wetripod/game-design-system';\n\n<Badge variant=\"dot\" />\n<Badge count={3} />\n<Badge count={150} />\n<Badge>가득</Badge>"
+        },
+        "compoundPattern": {
+          "name": "컨텐츠 위 배지 배치",
+          "description": "Badge는 자체 compound API가 없으므로 부모를 relative로 두고 className으로 위치를 조정합니다.",
+          "example": "<div className=\"relative\">\n  <IconButton aria-label=\"알림\" />\n  <Badge count={3} className=\"absolute -right-1 -top-1\" />\n</div>\n\n<div className=\"relative\">\n  <Avatar />\n  <Badge variant=\"dot\" className=\"absolute right-0 top-0\" />\n</div>"
+        }
+      }
+    },
+    {
+      "name": "Button",
+      "description": "사용자의 주요 행동을 실행하는 버튼 컴포넌트. Figma node 8477:7421에서 확인된 가이드입니다.",
+      "props": [
+        {
+          "name": "variant",
+          "type": "'default' | 'action' | 'muted'",
+          "required": false,
+          "description": "행동의 우선순위와 상태에 따른 버튼 스타일. action은 강조/즉시 행동, default는 일반 행동, muted는 낮은 우선순위나 disabled 상태에 사용합니다."
+        },
+        {
+          "name": "shape",
+          "type": "'round' | 'rectangle'",
+          "required": false,
+          "description": "단독 사용은 round 권장, 2개 이상 조합은 rectangle 사용."
+        },
+        {
+          "name": "size",
+          "type": "'lg' | 'sm'",
+          "required": false,
+          "description": "실제 GDS 코드 prop. Figma Size large/small은 코드에서 lg/sm으로 매핑됩니다."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Figma component set 8270:22255에서 확인된 disabled variant. 확인된 조합에서 muted는 disabled=true, default/action은 disabled=false입니다."
+        },
+        {
+          "name": "interaction",
+          "type": "'normal' | 'pressed'",
+          "required": false,
+          "description": "Figma component set 8270:22255에서 확인된 interaction variant. 실제 코드에서는 isPressed boolean으로 매핑합니다."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "실제 GDS 코드 prop. 버튼 텍스트나 내부 콘텐츠를 전달합니다. 버튼 텍스트는 공백 미포함 6자 이내를 권장합니다."
+        },
+        {
+          "name": "isPressed",
+          "type": "boolean",
+          "required": false,
+          "description": "실제 GDS 코드 prop. Figma interaction=pressed 상태를 표시할 때 사용합니다."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "description": "실제 GDS 코드 prop. Radix Slot 기반으로 링크 등 다른 요소에 버튼 스타일을 입힐 때 사용합니다."
+        }
+      ],
+      "variants": ["default", "action", "muted"],
+      "examples": [
+        "variant=action, shape=round: 고급 비료 받기처럼 재화를 즉시 사용하거나 받을 수 있는 경우, 혹은 강조가 필요할 때 사용합니다.",
+        "variant=default, shape=round: 확인처럼 미션 진행, 단순 확인 행동에 사용합니다.",
+        "variant=muted, disabled=true: 완료, 취소처럼 낮은 우선순위 또는 비활성 상태에 사용합니다.",
+        "Figma size=large | small은 실제 코드에서 size='lg' | 'sm'으로 사용합니다.",
+        "Figma interaction=normal | pressed는 실제 코드에서 isPressed boolean으로 사용합니다.",
+        "shape=rectangle: 2개 이상의 버튼 조합에서 사용합니다."
+      ],
+      "usage": "재화를 즉시 사용하거나 받을 수 있는 경우, 혹은 강조가 필요할 때 Variant-Action 주황 버튼을 사용합니다. 그 외의 행동에는 Variant-Action 초록 버튼을 사용합니다. 고정된 길이의 버튼을 사용하며 가로 길이는 자유롭게 설정할 수 있으나 세로 길이보다 짧게는 불가능합니다. 콘텐츠에 맞는 너비 조정이 필요하며 최소 52px 이상을 권장합니다. 버튼 속 텍스트의 길이는 공백 미포함 6자 이내를 권장합니다. 단독 사용의 경우 Round Shape 사용을 권장합니다. 2개 이상의 조합으로 사용 시 Rectangle Shape을 사용합니다. 3개 이상은 조합하지 않습니다.",
+      "codeUsage": {
+        "status": "Figma component set 8270:22255와 pattaya game-design-system/src/components/Button/Button.tsx 기준 사용법입니다.",
+        "usageType": "direct-component",
+        "recommendedUsage": "페이지에서는 import한 Button을 직접 렌더링합니다. 텍스트는 label prop이 아니라 children으로 넣고, Figma interaction=pressed는 isPressed로 매핑합니다.",
+        "componentName": "Button",
+        "importPath": "import { Button } from '@wetripod/game-design-system'",
+        "api": [
+          "variant?: 'default' | 'action' | 'muted'",
+          "size?: 'lg' | 'sm'",
+          "shape?: 'rectangle' | 'round'",
+          "disabled?: boolean",
+          "isPressed?: boolean",
+          "asChild?: boolean",
+          "children: ReactNode"
+        ],
+        "whenToUse": [
+          "일반 화면 액션에는 variant='default'를 사용합니다.",
+          "재화를 즉시 사용하거나 받을 수 있는 강조 액션에는 variant='action'을 사용합니다.",
+          "비활성 상태는 disabled를 사용합니다. disabled=true이면 내부적으로 muted 색상으로 표시됩니다.",
+          "단독 버튼은 shape='round'를 우선 사용하고, 2개 버튼 조합은 shape='rectangle'을 사용합니다."
+        ],
+        "avoid": [
+          "실제 코드에는 label prop이 없으므로 <Button label='확인' />로 쓰지 않습니다.",
+          "실제 코드 size는 large/small이 아니라 lg/sm입니다.",
+          "3개 이상 버튼 조합은 만들지 않습니다.",
+          "색상 hex를 직접 지정하지 말고 variant로 선택합니다."
+        ],
+        "notes": [
+          "Figma props: variant, size, shape, disabled, interaction, label.",
+          "실제 코드 props: variant, size, shape, disabled, isPressed, asChild, children.",
+          "Figma Size=large/small은 실제 코드 size='lg'/'sm'으로 매핑합니다.",
+          "단독 버튼은 shape='round'를 우선 사용합니다.",
+          "2개 조합은 shape='rectangle'을 사용하고 3개 이상 버튼 조합은 만들지 않습니다.",
+          "버튼 텍스트는 공백 제외 한글 6자 이내를 권장합니다."
+        ],
+        "sourceRefs": [
+          "packages/game-design-system/src/components/Button/Button.tsx",
+          "packages/game-design-system/src/components/Button/Button.styles.ts"
+        ],
+        "flatPattern": {
+          "name": "props 기반 Button",
+          "description": "실제 GDS 코드에서 바로 사용하는 Button 패턴입니다.",
+          "example": "import { Button } from '@wetripod/game-design-system';\n\n<Button variant=\"action\" size=\"lg\" shape=\"round\">\n  받기\n</Button>\n\n<Button variant=\"default\" size=\"lg\" shape=\"rectangle\">\n  확인\n</Button>\n\n<Button size=\"lg\" shape=\"rectangle\" disabled>\n  완료\n</Button>\n\n<Button variant=\"action\" size=\"lg\" shape=\"round\" isPressed>\n  받기\n</Button>"
+        },
+        "compoundPattern": {
+          "name": "asChild 또는 버튼 조합",
+          "description": "Button에는 Root/Label compound API가 없습니다. 링크 같은 다른 요소에 버튼 스타일을 입힐 때 asChild를 쓰고, 버튼 조합은 부모 레이아웃에서 배열합니다.",
+          "example": "<Button asChild variant=\"default\" size=\"lg\" shape=\"round\">\n  <a href=\"/missions\">미션</a>\n</Button>\n\n<div className=\"flex gap-2\">\n  <Button variant=\"default\" size=\"lg\" shape=\"rectangle\">취소</Button>\n  <Button variant=\"action\" size=\"lg\" shape=\"rectangle\">확인</Button>\n</div>"
+        }
+      }
+    },
+    {
+      "name": "Dialog",
+      "aliases": ["modal/dialog"],
+      "description": "확인/취소 등의 액션을 포함한 다이얼로그 컴포넌트. Figma component set modal/dialog node 1288:27379와 guide nodes 8974:87726, 9012:12953, 9012:41697, 9012:88160, 9012:88164에서 확인된 메타데이터입니다.",
+      "props": [
+        {
+          "name": "isOpen",
+          "type": "boolean",
+          "required": false,
+          "description": "Dialog root 실제 코드 prop. 열림/닫힘 상태를 제어합니다. 기본값은 true입니다."
+        },
+        {
+          "name": "onExitComplete",
+          "type": "() => void",
+          "required": false,
+          "description": "Dialog root 실제 코드 prop. framer-motion exit animation 완료 후 호출됩니다. overlay.open 사용 시 unmount를 연결합니다."
+        },
+        {
+          "name": "Dialog.Title.leftIcon",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Figma icon=on variant에 매핑되는 실제 코드 prop. 성공/실패 결과를 명확히 보여줄 때만 사용합니다."
+        },
+        {
+          "name": "Dialog.Description.children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "설명 텍스트. 사용자의 행동으로 발생하는 결과와 대안을 함께 명시하며 2줄을 넘기지 않습니다."
+        },
+        {
+          "name": "Dialog.Button",
+          "type": "ButtonProps",
+          "required": true,
+          "description": "Dialog 전용 버튼 subcomponent. 기본 variant='default', size='lg', shape='rectangle'이며 ButtonProps를 상속합니다."
+        },
+        {
+          "name": "useDialogOverlay.options",
+          "type": "DialogOverlayOptions",
+          "required": true,
+          "description": "실제 화면에서 권장되는 훅 입력. title, description, confirmText, confirmVariant, cancelText, leftIcon을 전달하고 Promise<boolean> 결과를 받습니다."
+        }
+      ],
+      "variants": ["button layout=single", "button layout=double", "icon=off", "icon=on"],
+      "examples": [
+        "Figma button layout=single, icon=off: 제목, 설명, 확인 버튼 1개로 구성합니다.",
+        "Figma button layout=single, icon=on: 성공/실패 결과 아이콘 1개를 Dialog.Title leftIcon으로 표시합니다.",
+        "Figma button layout=double, icon=off: 취소/확인 버튼 2개로 구성합니다.",
+        "Figma Code Connect 기준 button layout=double + icon=on 조합은 publish되어 있지 않습니다.",
+        "실제 페이지에서는 const confirmed = await openDialog({ title, description, confirmText, cancelText }) 형태를 우선 사용합니다."
+      ],
+      "usage": "Dialog의 제목은 핵심 메시지 또는 상황을 한 문장으로 요약하고 질문형 또는 명령형 문장을 사용합니다. Description에는 사용자의 행동으로 발생하는 결과와 대안을 함께 명시하며 2줄을 넘기지 않습니다. 제목, 설명, 버튼 간 의미 일관성을 유지하고 긍정/부정 액션 방향이 헷갈리지 않게 작성합니다. Dialog는 50% dimmer와 함께 사용합니다. 바깥 dimmer 영역을 눌러 창을 닫을 수 없으며, Dialog 내부 버튼을 눌러 종료합니다. 삭제, 구매처럼 직접적인 행동을 실행하는 경우 강조 variant 버튼을 사용합니다. Icon은 사용자의 행동 성공/실패 결과를 명확히 보여줄 때만 사용하며, 선택을 요청하는 경우에는 사용하지 않습니다. Icon은 상단 텍스트 좌측에 배치하고 success/fail 중 1개만 사용합니다.",
+      "codeUsage": {
+        "status": "Figma modal/dialog node 1288:27379와 pattaya packages/game-design-system/src/components/Dialog, components/Overlay/useDialogOverlay.tsx 기준 사용법입니다.",
+        "usageType": "overlay-hook-first",
+        "recommendedUsage": "실제 페이지에서는 Dialog를 직접 overlay에 조립하기보다 useDialogOverlay 훅을 우선 사용합니다. 훅은 Dimmed, open/close lifecycle, Promise<boolean> 결과, closeOnDimmedClick=false, dimmed opacity 50을 처리합니다.",
+        "componentName": "Dialog",
+        "importPath": "import { Dialog, useDialogOverlay } from '@wetripod/game-design-system'",
+        "prerequisites": [
+          "앱 루트 또는 해당 subtree에 @wetripod/game-design-system의 OverlayProvider가 렌더링되어 있어야 합니다.",
+          "패키지 스타일이 로드되어 있어야 합니다. 일반적으로 앱 entry에서 @wetripod/game-design-system/index.css를 포함합니다."
+        ],
+        "api": [
+          "useDialogOverlay(): (options: DialogOverlayOptions) => Promise<boolean>",
+          "DialogOverlayOptions: { title?: string; description?: string; confirmText?: string; confirmVariant?: 'default' | 'action' | 'muted'; cancelText?: string; leftIcon?: ReactNode }",
+          "useDialogOverlay internal dimmed rule: useOverlayWithDimmedAsync(..., { closeOnDimmedClick: false, dimmedProps: { opacity: 50 } })",
+          "Dialog props: { isOpen?: boolean = true; onExitComplete?: () => void }",
+          "Dimmed props for direct composition: { opacity?: number = 50; onClick?: () => void; isOpen?: boolean }",
+          "Dialog.Title props: { leftIcon?: ReactNode; className?: string; children?: ReactNode }",
+          "Dialog.Description props: { className?: string; children?: ReactNode }",
+          "Dialog.Actions props: { children?: ReactNode }",
+          "Dialog.Button props: ButtonProps with default variant='default', size='lg', shape='rectangle'"
+        ],
+        "whenToUse": [
+          "확인/취소처럼 사용자의 선택 결과를 boolean으로 받아야 하는 화면에서는 useDialogOverlay를 사용합니다.",
+          "알림처럼 확인 버튼 1개만 필요한 경우 cancelText를 생략합니다.",
+          "확인/취소가 필요한 경우 cancelText를 전달하면 muted 취소 버튼과 confirm 버튼 2개가 렌더링됩니다.",
+          "삭제, 구매처럼 직접 실행되는 강조 액션은 confirmVariant='action'을 사용합니다.",
+          "성공/실패 결과를 명확히 보여주는 경우에만 leftIcon을 전달합니다.",
+          "직접 Dialog를 조립해야 한다면 Dimmed opacity={50}을 함께 사용하고 dimmer 클릭으로 닫히지 않게 구성합니다."
+        ],
+        "avoid": [
+          "선택을 요청하는 다이얼로그에 결과 아이콘을 넣지 않습니다.",
+          "Description을 2줄 초과로 길게 작성하지 않습니다.",
+          "제목, 설명, 버튼 문구가 서로 다른 방향의 액션을 가리키게 만들지 않습니다.",
+          "페이지에서 Dialog를 직접 fixed layer로 중복 구현하지 않습니다. overlay lifecycle은 useDialogOverlay 또는 overlay API를 사용합니다.",
+          "Dialog를 dimmer 없이 노출하지 않습니다.",
+          "Dialog 바깥 dimmer 클릭으로 창이 닫히게 만들지 않습니다. 종료는 Dialog 내부 버튼으로 처리합니다.",
+          "Figma에서 publish되지 않은 button layout=double + icon=on 조합은 기본 사용 예시로 안내하지 않습니다."
+        ],
+        "notes": [
+          "Figma properties: button layout='single' | 'double', icon='off' | 'on'.",
+          "Figma Code Connect published variants: single+off, single+on, double+off. double+on은 publish되어 있지 않습니다.",
+          "Dialog root는 fixed centered layer이며 z-index는 Z_INDEX.dialog를 사용합니다.",
+          "Dialog는 50% dimmer를 사용합니다.",
+          "useDialogOverlay는 dimmedProps.opacity=50을 명시적으로 넘깁니다.",
+          "useDialogOverlay는 closeOnDimmedClick=false로 열리므로 dimmed 영역 클릭으로 닫히지 않습니다.",
+          "일반 useOverlayWithDimmed/useOverlayWithDimmedAsync의 기본 dimmedProps는 opacity 70이므로 Dialog 직접 조립 시 Dialog 룰인 opacity 50을 명시합니다.",
+          "useDialogOverlay는 결과가 confirm이고 value=true인 경우에만 true를 반환합니다.",
+          "Dialog.Button은 ButtonProps를 받지만 기본값은 variant='default', size='lg', shape='rectangle'입니다.",
+          "가이드 기준 Icon은 success/fail 중 1개만 사용합니다."
+        ],
+        "sourceRefs": [
+          "packages/game-design-system/src/components/Dialog/index.tsx",
+          "packages/game-design-system/src/components/Dialog/Dialog.figma.tsx",
+          "packages/game-design-system/src/components/Overlay/useDialogOverlay.tsx",
+          "packages/game-design-system/src/stories/Dialog.stories.tsx",
+          "packages/game-design-system/src/components/Overlay/OverlayProvider.tsx"
+        ],
+        "flatPattern": {
+          "name": "useDialogOverlay 페이지 사용",
+          "description": "실제 소비처에서 권장되는 훅 패턴입니다. 알림은 cancelText를 생략하고, 확인/취소는 cancelText를 전달합니다.",
+          "example": "import { useDialogOverlay } from '@wetripod/game-design-system';\n\nconst openDialog = useDialogOverlay();\n\nawait openDialog({\n  title: '알림',\n  description: '저장이 완료되었습니다.',\n});\n\nconst confirmed = await openDialog({\n  title: '삭제 확인',\n  description: '삭제된 데이터는 복구할 수 없습니다.',\n  confirmText: '삭제',\n  confirmVariant: 'action',\n  cancelText: '취소',\n});\n\nif (confirmed) {\n  // 삭제 실행\n}"
+        },
+        "compoundPattern": {
+          "name": "Dialog compound 직접 조립",
+          "description": "커스텀 overlay, Storybook, Code Connect 예시처럼 직접 구조를 제어해야 할 때 사용하는 compound 패턴입니다. Dialog 직접 조립 시에도 50% dimmer를 함께 쓰고, 바깥 영역 클릭 닫힘은 연결하지 않습니다.",
+          "example": "import { Dialog, Dimmed, overlay } from '@wetripod/game-design-system';\n\nconst open = () => {\n  overlay.open(({ isOpen, close, unmount }) => (\n    <Dimmed isOpen={isOpen} opacity={50}>\n      <Dialog isOpen={isOpen} onExitComplete={unmount}>\n        <Dialog.Title>삭제 확인</Dialog.Title>\n        <Dialog.Description>{`정말 삭제하시겠습니까?\\n삭제된 데이터는 복구할 수 없습니다.`}</Dialog.Description>\n        <Dialog.Actions>\n          <Dialog.Button variant=\"muted\" onClick={close}>취소</Dialog.Button>\n          <Dialog.Button variant=\"action\" onClick={close}>삭제</Dialog.Button>\n        </Dialog.Actions>\n      </Dialog>\n    </Dimmed>\n  ));\n};"
+        }
+      }
+    },
+    {
+      "name": "Modal",
+      "aliases": ["modal/content-modal", "ContentModal"],
+      "description": "이벤트, 보상, 안내처럼 이미지/콘텐츠와 CTA를 함께 노출하는 콘텐츠 모달 컴포넌트. Figma component set modal/content-modal node 1285:5720과 guide nodes 9012:10492, 9012:10549에서 확인된 메타데이터입니다.",
+      "props": [
+        {
+          "name": "isOpen",
+          "type": "boolean",
+          "required": false,
+          "description": "Modal root 실제 코드 prop. 열림/닫힘 상태를 제어합니다. 기본값은 true입니다."
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "required": false,
+          "description": "Modal root 실제 코드 prop. 전달하면 X 닫기 버튼이 자동 노출됩니다. 필수 선택/동의가 필요한 모달에는 제공하지 않습니다."
+        },
+        {
+          "name": "header",
+          "type": "ModalHeaderConfig",
+          "required": false,
+          "description": "상단 타이틀 영역. decorated title은 header={{ type: 'default', label }}, 자유 이미지/노드는 header={{ type: 'custom', node }}를 사용합니다."
+        },
+        {
+          "name": "borderColor",
+          "type": "string",
+          "required": false,
+          "description": "Modal body border color. 기본값은 #38C0F2이며 Figma/토큰 기준 Accent/Water 색상과 대응합니다."
+        },
+        {
+          "name": "Modal.Description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "설명 텍스트 subcomponent. hasDescription=true variant에 매핑됩니다."
+        },
+        {
+          "name": "Modal.Content",
+          "type": "ReactNode",
+          "required": false,
+          "description": "이미지, 리워드, 커스텀 컨텐츠를 넣는 영역입니다."
+        },
+        {
+          "name": "Modal.Actions.title",
+          "type": "string",
+          "required": false,
+          "description": "하단 버튼 위 헬퍼 텍스트. helperText=true variant에 매핑됩니다."
+        },
+        {
+          "name": "useModalOverlay.options",
+          "type": "ModalOverlayOptions",
+          "required": true,
+          "description": "실제 화면에서 권장되는 훅 입력. header/title/description/content/actionsTitle/confirmText/cancelText/closeOnDimmedClick/onClose 등을 전달하고 Promise<boolean> 결과를 받습니다."
+        }
+      ],
+      "variants": [
+        "canDismiss=true",
+        "canDismiss=false",
+        "titleStyle=plain",
+        "titleStyle=decorated",
+        "hasDescription=true",
+        "hasDescription=false",
+        "helperText=true",
+        "helperText=false"
+      ],
+      "examples": [
+        "Figma canDismiss=true: 실제 코드에서 onClose를 전달해 X 닫기 버튼을 노출합니다.",
+        "Figma canDismiss=false: 실제 코드에서 onClose를 생략해 X 닫기 버튼을 숨깁니다.",
+        "Figma titleStyle=decorated: header={{ type: 'default', label: '제목 입력' }}를 사용합니다.",
+        "Figma titleStyle=plain: 현재 GDS Modal 코드에는 1급 header.type='plain'이 없어 header={{ type: 'custom', node }} 또는 Modal.Header title 패턴으로 표현합니다.",
+        "Figma hasDescription=true: <Modal.Description>을 포함합니다.",
+        "Figma helperText=true: <Modal.Actions title='헬퍼 텍스트'>를 사용합니다.",
+        "Published variants는 12개이며, plain × hasDescription=false 4개 조합은 Code Connect 기준 제외되어 있습니다."
+      ],
+      "usage": "이벤트 및 특정 새로운 컨텐츠를 제공하며 설명할 때 타이틀 활용을 권장합니다. 타이틀 영역에는 텍스트 또는 이미지를 넣어 자유롭게 활용할 수 있습니다. 기본 형태의 타이틀 텍스트는 공백 미포함 최대 8자 입력을 권장합니다. 기본 형태에 요소를 추가하거나 322x108 사이즈의 자유로운 이미지를 넣어 사용할 수 있습니다. 컨텐츠 모달은 타이틀, 이미지와 어울리는 배색을 사용하고, 하단에는 버튼을 배치합니다. description은 주요 설명을 짧게 전달하고, helperText는 버튼 실행 전 보조 안내가 필요할 때만 사용합니다. 리워드 모달 타이틀은 10자 이내로 작성합니다. 재화는 타입과 지급 수량을 함께 표기하며 가치 순서인 고급비료, 일반비료, 물 순서에 따라 왼쪽 상단부터 배치합니다. 모달은 390px 기준으로 고정 설계하고 viewport 너비에 따라 전체를 동일 비율로 scale 축소합니다. Figma 반응형 가이드 node 11262:30577 기준으로 iPhone 13/14 390px, Galaxy S9 360px, Z Fold 5 320px 예시를 확인했으며, 모달은 좌우 22px 안전 여백을 두고 배치됩니다. dimmer는 scale 제외 후 풀스크린으로 적용합니다.",
+      "codeUsage": {
+        "status": "Figma modal/content-modal node 1285:5720과 pattaya packages/game-design-system/src/components/Modal 기준 사용법입니다.",
+        "usageType": "overlay-hook-first",
+        "recommendedUsage": "실제 페이지에서는 Modal을 직접 fixed layer에 배치하기보다 useModalOverlay 훅을 우선 사용합니다. 훅은 Dimmed, open/close lifecycle, Promise<boolean> 결과, responsive scale, dimmer fullscreen 적용을 처리합니다.",
+        "componentName": "Modal",
+        "importPath": "import { Modal, useModalOverlay } from '@wetripod/game-design-system'",
+        "prerequisites": [
+          "앱 루트 또는 해당 subtree에 @wetripod/game-design-system의 OverlayProvider가 렌더링되어 있어야 합니다.",
+          "패키지 스타일이 로드되어 있어야 합니다. 일반적으로 앱 entry에서 @wetripod/game-design-system/index.css를 포함합니다."
+        ],
+        "api": [
+          "useModalOverlay(): (options: ModalOverlayOptions) => Promise<boolean>",
+          "ModalOverlayOptions: { borderColor?: string; className?: string; header?: ModalHeaderConfig; title?: string; headerColor?: string; headerTextColor?: string; description?: ReactNode; content?: ReactNode; actionsTitle?: string; confirmText?: string; cancelText?: string; closeOnDimmedClick?: boolean = false; onClose?: () => void }",
+          "useModalOverlay internal dimmed rule: useOverlayWithDimmedAsync(..., { closeOnDimmedClick, dimmedProps: { opacity: 50 } })",
+          "Modal responsive scale implementation: Math.max(0.821, Math.min(1, window.innerWidth / 390))",
+          "Modal props: { borderColor?: string; className?: string; isOpen?: boolean = true; onExitComplete?: () => void; onClose?: () => void; header?: ModalHeaderConfig; children: ReactNode }",
+          "ModalHeaderConfig default: { type: 'default'; label: string; textColor?: string; strokeColor?: string; strokeWidth?: number }",
+          "ModalHeaderConfig custom: { type: 'custom'; node: ReactNode }",
+          "Modal.Header props: { title?: string; titleSrc?: string; textColor?: string; headerColor?: string; strokeColor?: string; strokeWidth?: number; className?: string }",
+          "Modal.Description props: { className?: string; children?: ReactNode }",
+          "Modal.Content props: { className?: string; children?: ReactNode }",
+          "Modal.Actions props: { title?: string; children: ReactNode }",
+          "Modal.Button props: ButtonProps with default variant='default', size='lg', shape='round'"
+        ],
+        "whenToUse": [
+          "이벤트, 보상, 안내처럼 이미지/콘텐츠와 CTA를 함께 보여줘야 할 때 Modal을 사용합니다.",
+          "간단한 확인/취소 질문만 필요하면 Dialog를 우선 검토합니다.",
+          "사용자의 선택 결과를 boolean으로 받아야 하는 화면에서는 useModalOverlay를 사용합니다.",
+          "사용자가 직접 닫을 수 있어야 하는 정보성 모달에는 onClose를 전달합니다.",
+          "필수 선택/동의가 필요한 모달에는 onClose를 전달하지 않습니다.",
+          "취소/확인 2버튼이 필요한 경우 cancelText를 전달합니다. 주요 액션은 오른쪽, 취소는 왼쪽에 배치됩니다.",
+          "이벤트/보상처럼 강조가 필요한 타이틀은 header={{ type: 'default', label }}를 사용합니다.",
+          "322x108 커스텀 타이틀 이미지 또는 자유로운 헤더 노드가 필요하면 header={{ type: 'custom', node }}를 사용합니다.",
+          "반응형 처리는 Modal 컴포넌트 내부 scale 로직에 맡깁니다. 소비처에서 viewport별 className으로 모달 크기를 다시 계산하지 않습니다."
+        ],
+        "avoid": [
+          "Modal을 dimmer 없이 노출하지 않습니다.",
+          "기본 사용에서 dimmer 클릭으로 닫히게 만들지 않습니다. closeOnDimmedClick 기본값은 false입니다.",
+          "필수 선택/동의 모달에 onClose를 전달하지 않습니다.",
+          "주요 액션 버튼을 왼쪽, 취소 버튼을 오른쪽에 배치하지 않습니다.",
+          "plain titleStyle을 header.type='plain'으로 쓰지 않습니다. 현재 실제 코드에는 해당 discriminator가 없습니다.",
+          "모달 자체를 viewport별로 다른 크기로 재구현하지 않습니다. 실제 Modal은 390px 기준에서 viewport scale을 적용합니다.",
+          "dimmer를 Modal scale wrapper 내부에 넣지 않습니다. dimmer는 scale 제외 후 풀스크린 적용해야 합니다."
+        ],
+        "notes": [
+          "Figma properties: canDismiss='true' | 'false', titleStyle='plain' | 'decorated', hasDescription='true' | 'false', helperText='true' | 'false'.",
+          "Figma Code Connect 기준 Published variants는 12개이며 plain × hasDescription=false 4개 조합은 제외되어 있습니다.",
+          "canDismiss=true는 onClose 제공, canDismiss=false는 onClose 생략으로 매핑합니다.",
+          "titleStyle=decorated는 header.type='default'로 매핑합니다.",
+          "titleStyle=plain은 현재 GDS Modal 코드에 1급 지원이 없어 Code Connect에서는 header.type='custom' + h2로 예시 처리되어 있습니다.",
+          "Modal root는 fixed centered layer이며 z-index는 Z_INDEX.dialog를 사용합니다.",
+          "Modal은 window.innerWidth / 390을 기준으로 scale을 계산하고, 최소 scale은 0.821, 최대 scale은 1입니다.",
+          "Figma responsive guide node 11262:30577 기준 디바이스 예시: iPhone 13/14 width 390px, Galaxy S9 width 360px, Z Fold 5 width 320px.",
+          "Figma responsive guide node 11262:30577 기준 모달은 화면 좌우 22px 안전 여백을 두고 배치됩니다. 예시 인스턴스는 390px 화면에서 x=22 width=346, 360px 화면에서 x=22 width=316, 320px 화면에서 x=22 width=276으로 표시됩니다.",
+          "실제 코드의 responsive 처리는 Modal 내부 getScale()이 담당합니다. SSR에서는 scale=1이고, 클라이언트에서 resize 이벤트에 따라 scale을 갱신합니다.",
+          "dimmer는 Modal scale wrapper 밖에서 렌더링되어야 하며, scale이 적용되지 않는 풀스크린 레이어입니다.",
+          "useModalOverlay는 dimmedProps.opacity=50을 명시적으로 넘깁니다.",
+          "Figma responsive guide node 9012:10492의 화면 예시는 Dimmed opacity=70으로 표시되어 있어 현재 useModalOverlay 구현의 opacity=50과 다릅니다. 실제 GDS 소비처 답변은 현재 코드 구현 기준을 우선합니다.",
+          "useModalOverlay는 closeOnDimmedClick 기본값이 false입니다. true를 전달하면 dimmer 클릭 시 cancel(false)로 닫힙니다.",
+          "useModalOverlay는 결과가 confirm이고 value=true인 경우에만 true를 반환합니다.",
+          "Modal.Button은 ButtonProps를 받지만 기본값은 variant='default', size='lg', shape='round'입니다.",
+          "Default header의 자유 이미지 가이드 크기는 322x108입니다."
+        ],
+        "sourceRefs": [
+          "packages/game-design-system/src/components/Modal/Modal.tsx",
+          "packages/game-design-system/src/components/Modal/useModalOverlay.tsx",
+          "packages/game-design-system/src/components/Modal/Modal.figma.tsx",
+          "packages/game-design-system/src/stories/Modal.stories.tsx",
+          "packages/game-design-system/src/components/Overlay/useOverlayWithDimmed.tsx",
+          "packages/game-design-system/src/components/Overlay/OverlayProvider.tsx"
+        ],
+        "flatPattern": {
+          "name": "useModalOverlay 페이지 사용",
+          "description": "실제 소비처에서 권장되는 훅 패턴입니다. 정보성 모달은 onClose를 전달할 수 있고, 필수 액션 모달은 onClose를 생략합니다.",
+          "example": "import { useModalOverlay } from '@wetripod/game-design-system';\n\nconst openModal = useModalOverlay();\n\nawait openModal({\n  header: { type: 'default', label: '보상 지급' },\n  description: '구매 보상이 지급됐어요.',\n  content: <RewardList rewards={rewards} />,\n  actionsTitle: '최대 15 양분을 받아요',\n  confirmText: '확인',\n});\n\nconst confirmed = await openModal({\n  title: '저장하시겠습니까?',\n  description: '변경된 내용이 저장됩니다.',\n  confirmText: '저장',\n  cancelText: '취소',\n});\n\nif (confirmed) {\n  // 저장 실행\n}"
+        },
+        "compoundPattern": {
+          "name": "Modal compound 직접 조립",
+          "description": "커스텀 overlay, Storybook, Code Connect 예시처럼 직접 구조를 제어해야 할 때 사용하는 compound 패턴입니다. 직접 조립 시에도 Dimmed는 Modal scale wrapper 밖에 두고, 기본적으로 바깥 클릭 닫힘을 연결하지 않습니다.",
+          "example": "import { Modal, Dimmed, overlay } from '@wetripod/game-design-system';\n\nconst open = () => {\n  overlay.open(({ isOpen, close, unmount }) => (\n    <Dimmed isOpen={isOpen} opacity={50}>\n      <Modal\n        isOpen={isOpen}\n        onExitComplete={unmount}\n        header={{ type: 'default', label: '보상 지급' }}\n      >\n        <Modal.Description>{`구매 보상이 지급됐어요.`}</Modal.Description>\n        <Modal.Content>\n          <RewardList rewards={rewards} />\n        </Modal.Content>\n        <Modal.Actions title=\"최대 15 양분을 받아요\">\n          <Modal.Button onClick={close}>확인</Modal.Button>\n        </Modal.Actions>\n      </Modal>\n    </Dimmed>\n  ));\n};"
+        }
+      }
+    },
+    {
+      "name": "BottomSheet",
+      "aliases": ["bottomSheet/bottomSheet", "Sheet"],
+      "description": "화면 하단에서 올라오는 오버레이 컨테이너 컴포넌트. Figma component set bottomSheet/bottomSheet node 8978:14643과 pattaya packages/game-design-system/src/components/BottomSheet 기준 사용법입니다.",
+      "props": [
+        {
+          "name": "isOpen",
+          "type": "boolean",
+          "required": true,
+          "description": "BottomSheet root 실제 코드 prop. 열림/닫힘 상태와 slide animation을 제어합니다."
+        },
+        {
+          "name": "height",
+          "type": "number | string",
+          "required": false,
+          "description": "BottomSheet root 실제 코드 prop. 기본값은 500이며 maxHeight는 90vh로 제한됩니다. Figma 가이드 기준 BottomSheet 최대 높이는 Status bar를 침범하지 않는 화면의 90%입니다."
+        },
+        {
+          "name": "onExitComplete",
+          "type": "() => void",
+          "required": true,
+          "description": "닫기 애니메이션 완료 후 호출됩니다. overlay.open 사용 시 unmount를 연결합니다."
+        },
+        {
+          "name": "BottomSheet.Header.Handle",
+          "type": "Component",
+          "required": false,
+          "description": "Figma Handle=On에 매핑됩니다. 포함하면 BottomSheet가 드래그 가능한 상태가 되고 snap point를 활용해 시트 높이를 조절할 수 있습니다."
+        },
+        {
+          "name": "BottomSheet.Header.Navigation",
+          "type": "{ leftIcon?: ReactNode; leftLabel?: string; onLeftClick?: () => void; title?: string; showCloseButton?: boolean; onClose?: () => void }",
+          "required": false,
+          "description": "Figma Header=On, Left Icon On/Off, Close Button On/Off에 매핑되는 실제 코드 subcomponent입니다."
+        },
+        {
+          "name": "BottomSheet.Content",
+          "type": "{ className?: string; showScrollFog?: boolean; scrollFogColor?: 'light' | 'dark' }",
+          "required": false,
+          "description": "스크롤 가능한 컨텐츠 영역. 컨텐츠가 넘치면 Scroll Fog가 자동 표시됩니다."
+        }
+      ],
+      "variants": [
+        "Handle=On",
+        "Handle=Off",
+        "Header=On",
+        "Header=Off",
+        "Left Icon=On",
+        "Left Icon=Off",
+        "Close Button=On",
+        "Close Button=Off"
+      ],
+      "examples": [
+        "Figma Handle=On은 <BottomSheet.Header.Handle /> 포함 여부로 매핑합니다.",
+        "Figma Header=On은 <BottomSheet.Header.Navigation /> 포함 여부로 매핑합니다.",
+        "Figma Left Icon=Off는 Navigation의 leftIcon=false, leftLabel=''로 매핑합니다.",
+        "Figma Close Button=Off는 Navigation의 showCloseButton=false로 매핑합니다.",
+        "Handle과 Navigation을 함께 쓰는 조합이 기본 권장 패턴입니다."
+      ],
+      "usage": "BottomSheet는 화면 하단에서 slide up/down으로 열리고 닫히는 overlay 컨테이너입니다. 실제 페이지에서는 overlay.open과 Dimmed를 함께 사용하고, BottomSheet의 onExitComplete에는 unmount를 연결합니다. Handle을 포함하면 드래그로 snap point를 이동하거나 닫을 수 있습니다. Navigation을 포함하면 title, left icon/label, close button을 표시할 수 있습니다. 긴 컨텐츠는 BottomSheet.Content에 넣고 Scroll Fog는 기본 자동 표시를 사용합니다.",
+      "codeUsage": {
+        "status": "Figma bottomSheet/bottomSheet node 8978:14643와 pattaya packages/game-design-system/src/components/BottomSheet 기준 사용법입니다.",
+        "usageType": "overlay-compound-component",
+        "implementationStatus": "implemented",
+        "recommendedUsage": "실제 페이지에서는 overlay.open(({ isOpen, close, unmount }) => ...) 안에서 Dimmed와 BottomSheet를 함께 렌더링합니다. BottomSheet는 slide animation만 담당하고 Dimmed는 backdrop/fade를 담당하므로 둘을 분리해서 조합합니다.",
+        "componentName": "BottomSheet",
+        "importPath": "import { BottomSheet, Dimmed, overlay } from '@wetripod/game-design-system'",
+        "prerequisites": [
+          "앱 루트 또는 해당 subtree에 @wetripod/game-design-system의 OverlayProvider가 렌더링되어 있어야 합니다.",
+          "패키지 스타일이 로드되어 있어야 합니다. 일반적으로 앱 entry에서 @wetripod/game-design-system/index.css를 포함합니다."
+        ],
+        "api": [
+          "BottomSheet props: { isOpen: boolean; height?: number | string = 500; onExitComplete: () => void; children?: ReactNode }",
+          "BottomSheetHandle ref API: { close: () => void }",
+          "BottomSheet.Header props: { className?: string; children?: ReactNode }",
+          "BottomSheet.Header.Handle(): draggable handle bar",
+          "BottomSheet.Header.Navigation props: { leftIcon?: ReactNode; leftLabel?: string; onLeftClick?: () => void; title?: string; showCloseButton?: boolean = true; onClose?: () => void }",
+          "BottomSheet.Content props: { className?: string; showScrollFog?: boolean = true; scrollFogColor?: 'light' | 'dark' = 'light' }",
+          "Snap points: [0, 0.5, 1] = closed, half, open",
+          "Drag thresholds: velocity 500px/s, position 15%"
+        ],
+        "figmaContract": [
+          "Figma component set: bottomSheet/bottomSheet node 8978:14643.",
+          "Figma header props guide node 8977:96476에서 Header, Handle, Close Button, Left Icon의 On/Off 조합을 확인했습니다.",
+          "Figma properties: Left Icon='On' | 'Off', Handle='On' | 'Off', Close Button='On' | 'Off', Header='On' | 'Off'.",
+          "Figma published variants는 8개입니다.",
+          "Figma Handle=On은 <BottomSheet.Header.Handle /> 포함 여부로 매핑합니다.",
+          "Figma Header=On은 <BottomSheet.Header.Navigation /> 포함 여부로 매핑합니다.",
+          "Figma Left Icon=On은 Navigation 기본 leftIcon=Menu, leftLabel='기록'을 사용합니다.",
+          "Figma Left Icon=Off는 leftIcon=false, leftLabel=''로 좌측 영역을 숨깁니다.",
+          "Figma Close Button=Off는 showCloseButton=false로 매핑합니다.",
+          "Figma guideline text node 8977:96556 기준 BottomSheet 최대 높이는 Status bar를 침범하지 않는 화면의 90%이며, 내용이 90%를 넘어가는 경우 페이지로 표현하는 것을 권장합니다.",
+          "Figma guideline node 8986:71899 기준 키보드 호출, 해상도 등의 문제로 90%를 넘어가는 경우 Content Area에서 스크롤하고 Scroll Fog를 사용합니다.",
+          "Figma guideline text node 8986:53535 기준 Handle이 활성화된 경우 Snap Point로 시트 높이를 조절할 수 있습니다. Snap Point는 최대 약 90%, 중간 약 50% 두 버전으로 설정할 수 있습니다.",
+          "Figma guideline text node 8986:53535 기준 고정된 BottomSheet는 Snap Point를 통해 높이를 변경할 수 없습니다.",
+          "Figma guideline text node 8986:72068 기준 Handle이 활성화된 경우 BottomSheet를 아래로 드래그해 닫을 수 있습니다.",
+          "Figma guideline text node 8986:72068 기준 고정된 Sheet는 Close Button 또는 BottomSheet 바깥 영역 터치로 닫습니다.",
+          "ScrollFog는 별도 Figma node 9009:13390(light), 9006:13377(dark) 기준이며 BottomSheet.Content scrollFogColor로 노출됩니다."
+        ],
+        "currentCode": [
+          "pattaya GDS top-level export에 BottomSheet와 BottomSheetProps, BottomSheetHandle이 있습니다.",
+          "BottomSheet는 Object.assign으로 Header와 Content를 노출하는 compound component입니다.",
+          "BottomSheet root는 fixed bottom-0 left-0 right-0, rounded top 20px, bg-white, pb 34px로 렌더링됩니다.",
+          "height 기본값은 500이고 style maxHeight='90vh'가 적용됩니다.",
+          "Header.Handle이 children 안에 있으면 drag='y'가 활성화됩니다.",
+          "현재 snap point는 SNAP_POINTS=[0, 0.5, 1]로 고정되어 있으며 prop으로 커스터마이즈할 수 없습니다.",
+          "BottomSheet 내부 onPointerDown/onClick은 stopPropagation 처리되어 Dimmed 클릭 닫힘과 충돌하지 않습니다.",
+          "BottomSheet.Content는 overflow-y-auto이며 scrollHeight가 clientHeight보다 클 때 하단 Scroll Fog를 자동 표시합니다."
+        ],
+        "gaps": [
+          "BottomSheet 전용 useBottomSheetOverlay 훅은 현재 확인되지 않았습니다. 소비처에서는 overlay.open을 직접 사용합니다.",
+          "Figma Header/Handle 조합을 코드에서 타입으로 제한하지는 않습니다. 잘못된 조합도 JSX로 만들 수 있으므로 가이드가 필요합니다.",
+          "Handle만 있고 Navigation/onClose가 없는 경우 드래그로만 닫혀 접근성이 낮을 수 있습니다.",
+          "Figma는 Snap Point 최대 약 90%, 중간 약 50% 두 버전 설정을 안내하지만 현재 코드의 snap point는 [0, 0.5, 1] 상수로 고정되어 있습니다.",
+          "Figma는 90%를 넘어가는 일반 컨텐츠는 페이지로 표현하는 것을 권장하지만, 현재 BottomSheet API 자체는 컨텐츠 양에 따른 page 전환 판단을 제공하지 않습니다.",
+          "Figma의 Status bar를 침범하지 않는 영역 기준 90%와 현재 코드의 CSS maxHeight='90vh'가 완전히 동일한지 플랫폼별 검증이 필요합니다."
+        ],
+        "recommendedGdsWork": [
+          "필요하면 useBottomSheetOverlay 훅을 추가해 overlay.open, Dimmed, onExitComplete=unmount 조합을 표준화합니다.",
+          "Header 조합 가이드를 문서화합니다. 기본 권장은 Handle + Navigation입니다.",
+          "Handle이 없는 경우 Navigation onClose 또는 다른 명시적 닫기 수단이 있도록 런타임 경고/문서화를 검토합니다.",
+          "Snap Point를 GDS API로 노출할지 검토합니다. Figma 가이드 기준 최대 약 90%, 중간 약 50% 조합이 기본입니다.",
+          "BottomSheet에 들어갈 컨텐츠가 90%를 넘어가는지 판단하는 소비처 가이드를 추가합니다. 일반적으로는 BottomSheet 대신 페이지 표현을 우선 검토합니다.",
+          "Status bar를 침범하지 않는 max height 90% 계산이 필요한 경우 CSS 90vh만으로 충분한지 실제 모바일 viewport에서 검증합니다.",
+          "Scroll Fog는 BottomSheet.Content 책임으로 유지하고, 소비처가 직접 gradient div를 만들지 않게 안내합니다."
+        ],
+        "whenToUse": [
+          "하단에서 올라오는 선택지, 기록, 미션 목록, 보상 목록처럼 현재 화면 맥락을 유지한 채 추가 정보를 보여줄 때 사용합니다.",
+          "컨텐츠 높이가 길고 내부 스크롤이 필요한 경우 BottomSheet.Content를 사용합니다.",
+          "사용자가 드래그로 높이를 조절하거나 닫을 수 있어야 하면 Header.Handle을 포함합니다.",
+          "명시적인 닫기 버튼이나 제목이 필요하면 Header.Navigation을 포함합니다.",
+          "내용이 화면 90%를 넘어갈 가능성이 있으면 BottomSheet.Content 스크롤과 Scroll Fog를 사용합니다.",
+          "내용이 구조적으로 90%를 넘어가는 긴 화면이면 BottomSheet보다 페이지로 표현하는 것을 우선 검토합니다.",
+          "고정 높이 Sheet는 Close Button 또는 Dimmed 바깥 영역 터치로 닫을 수 있게 구성합니다.",
+          "기본 권장 Header 조합은 Handle + Navigation입니다."
+        ],
+        "avoid": [
+          "BottomSheet를 페이지 레이아웃 안에 일반 div처럼 배치하지 않습니다. overlay + Dimmed 조합으로 띄웁니다.",
+          "onExitComplete에 unmount를 연결하지 않은 채 overlay를 열어 DOM이 남게 하지 않습니다.",
+          "Handle 없이 close button/onClose도 없는 구조를 만들지 않습니다.",
+          "BottomSheet를 Status bar 영역까지 올려 화면을 침범하지 않습니다.",
+          "90%를 넘어가는 일반 컨텐츠를 BottomSheet 전체 높이 확장으로 해결하지 않습니다. 페이지 표현을 우선 검토하고, 키보드/해상도 문제처럼 예외적으로 넘칠 때 Content Area 스크롤과 Scroll Fog를 사용합니다.",
+          "고정 BottomSheet에서 snap point로 높이가 변경될 것이라고 기대하지 않습니다.",
+          "Scroll Fog를 소비처에서 별도 gradient div로 직접 구현하지 않습니다.",
+          "Dimmed fade와 BottomSheet slide animation을 하나의 wrapper animation으로 합치지 않습니다."
+        ],
+        "notes": [
+          "BottomSheet는 자체 slide animation을 관리하고 Dimmed는 fade animation을 관리합니다.",
+          "Dimmed 클릭으로 닫으려면 <Dimmed isOpen={isOpen} onClick={close}> 안에 BottomSheet를 렌더링합니다.",
+          "Header.Navigation의 showCloseButton 기본값은 true지만 onClose가 없으면 실제 close button은 렌더링되지 않습니다.",
+          "Header.Navigation의 기본 leftIcon은 Menu, 기본 leftLabel은 '기록'입니다.",
+          "Figma Close Button=On이어도 실제 코드에서는 onClose를 전달해야 닫기 버튼이 렌더링됩니다.",
+          "Figma guide node 8977:96476: Header props는 Header, Handle, Close Button, Left Icon의 On/Off 조합으로 구성됩니다.",
+          "Figma guideline text node 8977:96556: Bottom Sheet의 최대 높이는 화면의 90%이며 Status bar를 침범하지 않는 영역입니다.",
+          "Figma guideline text node 8977:96556: 내용이 90%를 넘어가는 경우 페이지로 표현하는 것을 권장합니다.",
+          "Figma guideline text node 8977:96556: 키보드 호출, 해상도 등의 문제로 90%를 넘어가는 경우 Content Area 영역에서 스크롤이 가능합니다.",
+          "Figma guideline text node 8977:96556: 콘텐츠가 남아있음을 인지할 수 있도록 Scroll Fog를 활용합니다.",
+          "Figma guideline text node 8986:53535: Handle이 활성화되면 Snap Point를 활용해 시트 높이를 조절할 수 있습니다.",
+          "Figma guideline text node 8986:53535: Snap Point는 최대 약 90%, 중간 약 50% 두 버전으로 설정할 수 있습니다.",
+          "Figma guideline text node 8986:53535: 고정 BottomSheet를 사용하는 경우 Snap Point를 통해 높이를 변경할 수 없습니다.",
+          "Figma guideline text node 8986:72068: Handle이 활성화된 경우 BottomSheet를 아래로 드래그해서 닫을 수 있습니다.",
+          "Figma guideline text node 8986:72068: 고정 Sheet의 경우 Close Button 또는 BottomSheet 바깥 영역 터치로 닫을 수 있습니다.",
+          "Scroll Fog light gradient는 흰 배경 컨텐츠용, dark gradient는 어두운 컨텐츠용입니다.",
+          "BottomSheet root는 maxHeight 90vh를 적용하므로 height가 큰 값을 받아도 viewport를 완전히 넘기지 않습니다.",
+          "Figma component set 8978:14643에서 확인된 variant 조합: Left Icon On/Off, Handle On/Off, Close Button On/Off, Header On/Off."
+        ],
+        "screenGuides": [
+          {
+            "nodeId": "8977:96476",
+            "title": "Header props guide",
+            "observations": [
+              "Header, Handle, Close Button, Left Icon의 On/Off 조합을 표시합니다.",
+              "Header=On은 title/left icon/close button 영역을 포함하는 Navigation 헤더입니다.",
+              "Handle=On은 상단 48x4 handle bar를 표시합니다."
+            ],
+            "guidance": [
+              "Header=On은 BottomSheet.Header.Navigation으로 매핑합니다.",
+              "Handle=On은 BottomSheet.Header.Handle로 매핑합니다.",
+              "Close Button=On은 showCloseButton=true뿐 아니라 onClose 전달이 필요합니다.",
+              "Left Icon=Off는 leftIcon=false, leftLabel=''로 매핑합니다."
+            ]
+          },
+          {
+            "nodeId": "8986:71899",
+            "title": "Max height and Scroll Fog",
+            "observations": [
+              "가이드 텍스트 node 8977:96556에서 BottomSheet 최대 높이와 overflow 처리 원칙이 설명됩니다.",
+              "Status Bar 영역 침범은 금지 예시로 표시되어 있습니다.",
+              "최대 90% 활용은 권장 예시로 표시되어 있습니다.",
+              "내용이 90%를 넘어가는 경우 페이지로 표현하는 것을 권장합니다.",
+              "키보드 또는 해상도 문제로 content가 90%를 넘으면 Content Area 내부 스크롤과 Scroll Fog를 사용합니다."
+            ],
+            "guidance": [
+              "BottomSheet 최대 높이는 Status bar를 침범하지 않는 화면의 90%로 제한합니다.",
+              "컨텐츠가 구조적으로 90%를 넘으면 BottomSheet가 아니라 페이지 표현을 우선 검토합니다.",
+              "키보드 호출, 해상도 등 예외 상황으로 90%를 넘으면 BottomSheet 전체를 더 키우지 말고 Content Area에서 스크롤합니다.",
+              "남은 컨텐츠가 있음을 알리기 위해 BottomSheet.Content의 Scroll Fog를 사용합니다."
+            ]
+          },
+          {
+            "nodeId": "8977:96556",
+            "title": "Max height implementation guideline",
+            "observations": [
+              "Bottom Sheet의 최대 높이는 화면의 90%, Status bar를 침범하지 않는 영역이라고 명시되어 있습니다.",
+              "내용이 90%를 넘어가는 경우 페이지로 표현하는 것을 권장한다고 명시되어 있습니다.",
+              "키보드 호출, 해상도 문제로 90%를 넘어가는 경우 Content Area 영역 스크롤과 Scroll Fog를 사용한다고 명시되어 있습니다."
+            ],
+            "guidance": [
+              "기본 판단은 page first입니다. 긴 컨텐츠를 BottomSheet 안에 억지로 넣지 않습니다.",
+              "BottomSheet 내부 스크롤은 키보드/해상도 같은 예외 상황에서 Content Area에 한정합니다.",
+              "스크롤 가능 상태는 Scroll Fog로 알려줍니다."
+            ]
+          },
+          {
+            "nodeId": "8986:72217",
+            "title": "Handle and Snap Point",
+            "observations": [
+              "가이드 텍스트 node 8986:53535에서 Handle 활성화와 Snap Point 원칙이 설명됩니다.",
+              "Handle이 없는 경우 시트 높이 조정 불가 케이스로 표시되어 있습니다.",
+              "Handle이 있는 경우 90%/50% 높이 조정 가능 케이스로 표시되어 있습니다."
+            ],
+            "guidance": [
+              "시트 높이 조절이 필요한 경우 BottomSheet.Header.Handle을 포함합니다.",
+              "Figma 기준 Snap Point는 최대 약 90%, 중간 약 50% 두 버전입니다.",
+              "현재 코드의 snap point는 [0, 0.5, 1] 상수이며 prop으로 설정할 수 없습니다.",
+              "고정 BottomSheet는 Snap Point로 높이를 변경할 수 없습니다."
+            ]
+          },
+          {
+            "nodeId": "8986:53535",
+            "title": "Snap Point implementation guideline",
+            "observations": [
+              "Handle이 활성화된 경우 Snap Point로 시트 높이를 조절할 수 있다고 명시되어 있습니다.",
+              "Snap Point는 최대 약 90%, 중간 약 50% 두 버전이라고 명시되어 있습니다.",
+              "고정 BottomSheet는 Snap Point를 통해 높이를 변경할 수 없다고 명시되어 있습니다."
+            ],
+            "guidance": [
+              "높이 조절형 BottomSheet에는 Handle을 포함합니다.",
+              "Figma 기준 조절 대상 높이는 90%와 50%입니다.",
+              "현재 코드에는 snap point prop이 없으므로 GDS 보강 시 API 노출 여부를 검토합니다."
+            ]
+          },
+          {
+            "nodeId": "9012:10296",
+            "title": "Dismiss behavior",
+            "observations": [
+              "가이드 텍스트 node 8986:72068에서 Handle 활성화/고정 Sheet의 닫기 방식이 설명됩니다.",
+              "Handle이 있고 확장된 높이가 아닌 경우 아래로 드래그해서 닫기 가능 예시가 표시되어 있습니다.",
+              "BottomSheet 바깥 영역 터치로 닫기 예시가 표시되어 있습니다.",
+              "Close Button을 눌러 닫기 예시가 표시되어 있습니다."
+            ],
+            "guidance": [
+              "Handle이 활성화된 경우 사용자는 BottomSheet를 아래로 드래그해 닫을 수 있습니다.",
+              "고정 Sheet는 Close Button 또는 Dimmed 바깥 영역 터치로 닫을 수 있게 구성합니다.",
+              "바깥 영역 터치 닫힘은 Dimmed onClick={close}로 연결합니다.",
+              "Close Button 닫힘은 BottomSheet.Header.Navigation onClose={close}로 연결합니다."
+            ]
+          },
+          {
+            "nodeId": "8986:72068",
+            "title": "Dismiss implementation guideline",
+            "observations": [
+              "Handle이 활성화된 경우 BottomSheet를 아래로 드래그해서 닫을 수 있다고 명시되어 있습니다.",
+              "고정된 Sheet는 Close Button 또는 BottomSheet 바깥 영역 터치로 닫을 수 있다고 명시되어 있습니다."
+            ],
+            "guidance": [
+              "드래그 닫힘을 제공하려면 BottomSheet.Header.Handle을 포함합니다.",
+              "고정 Sheet는 BottomSheet.Header.Navigation onClose={close} 또는 Dimmed onClick={close}를 연결합니다.",
+              "닫기 버튼을 숨긴 고정 Sheet에서는 바깥 영역 터치 등 다른 닫기 수단을 반드시 제공합니다."
+            ]
+          }
+        ],
+        "sourceRefs": [
+          "packages/game-design-system/src/components/BottomSheet/index.tsx",
+          "packages/game-design-system/src/components/BottomSheet/BottomSheetHeader.tsx",
+          "packages/game-design-system/src/components/BottomSheet/BottomSheetContent.tsx",
+          "packages/game-design-system/src/components/BottomSheet/BottomSheet.figma.tsx",
+          "packages/game-design-system/src/components/BottomSheet/README.md",
+          "packages/game-design-system/src/stories/BottomSheet.stories.tsx",
+          "packages/game-design-system/src/components/Overlay/README.md"
+        ],
+        "flatPattern": {
+          "name": "overlay.open 직접 사용",
+          "description": "현재 실제 소비처에서 사용할 수 있는 표준 패턴입니다. Dimmed 클릭은 close에 연결하고, BottomSheet onExitComplete는 unmount에 연결합니다.",
+          "example": "import { BottomSheet, Dimmed, overlay } from '@wetripod/game-design-system';\n\nconst openBottomSheet = () => {\n  overlay.open(({ isOpen, close, unmount }) => (\n    <Dimmed isOpen={isOpen} onClick={close}>\n      <BottomSheet isOpen={isOpen} onExitComplete={unmount} height={500}>\n        <BottomSheet.Header>\n          <BottomSheet.Header.Handle />\n          <BottomSheet.Header.Navigation title=\"제목\" onClose={close} />\n        </BottomSheet.Header>\n        <BottomSheet.Content className=\"px-[20px]\">\n          <div>콘텐츠가 여기 들어갑니다.</div>\n        </BottomSheet.Content>\n      </BottomSheet>\n    </Dimmed>\n  ));\n};"
+        },
+        "compoundPattern": {
+          "name": "Header 조합 패턴",
+          "description": "Figma variant를 실제 compound subcomponent로 조립하는 패턴입니다. 기본은 Handle + Navigation이고, 고정 높이 시트는 Navigation만 사용할 수 있습니다.",
+          "example": "// 기본 권장: Handle + Navigation\n<BottomSheet.Header>\n  <BottomSheet.Header.Handle />\n  <BottomSheet.Header.Navigation title=\"제목\" onClose={close} />\n</BottomSheet.Header>\n\n// 고정 높이 + 제목 필요: Navigation만\n<BottomSheet.Header>\n  <BottomSheet.Header.Navigation title=\"제목\" onClose={close} />\n</BottomSheet.Header>\n\n// 좌측 아이콘/라벨 숨김\n<BottomSheet.Header.Navigation\n  title=\"제목\"\n  leftIcon={false}\n  leftLabel=\"\"\n  onClose={close}\n/>\n\n// 닫기 버튼 숨김\n<BottomSheet.Header.Navigation\n  title=\"제목\"\n  showCloseButton={false}\n/>"
+        }
+      }
+    },
+    {
+      "name": "List",
+      "aliases": ["ListItem", "List/List/Maplestory", "ListGroup"],
+      "description": "알팜 미션/보상/혜택 항목을 행 단위로 표시하는 리스트 패턴. Figma component set List/List/Maplestory node 11145:10085와 guide node 8978:11053에서 확인된 메타데이터입니다. 현재 pattaya GDS 코드에는 parent List 컴포넌트가 없고 ListItem만 구현되어 있어, GDS 보강 모드에서는 List 또는 ListGroup root 추가가 필요합니다.",
+      "props": [
+        {
+          "name": "List.divider",
+          "type": "boolean",
+          "required": false,
+          "description": "Figma Divider On/Off property. 현재 ListItem 코드에서는 미지원이며 parent List/ListGroup에서 처리해야 하는 gap입니다."
+        },
+        {
+          "name": "List.Item",
+          "type": "typeof ListItem",
+          "required": true,
+          "description": "권장 보강 API. 기존 ListItem을 compound subcomponent로 노출해 <List><List.Item /></List> 형태로 사용합니다."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": true,
+          "description": "ListItem 실제 코드 prop. 좌측 48px 원형 아이콘 영역에 렌더링됩니다."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "ListItem 실제 코드 prop. 한 줄 말줄임 처리되는 타이틀입니다."
+        },
+        {
+          "name": "badge",
+          "type": "string | ListItemBadge",
+          "required": false,
+          "description": "Figma Badge on/off property에 매핑됩니다. 문자열을 넘기면 기본 주황색 pill badge로 표시됩니다."
+        },
+        {
+          "name": "rewards",
+          "type": "{ icon: ReactNode; text: string }[]",
+          "required": false,
+          "description": "ListItem 실제 코드 prop. 보상 아이콘과 텍스트를 인라인으로 표시합니다."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "ListItem 실제 코드 prop. 보상 뒤 주기/빈도 등 보조 텍스트를 표시합니다."
+        },
+        {
+          "name": "button",
+          "type": "{ label: ReactNode; variant?: 'default' | 'action'; disabled?: boolean; onClick?: () => void }",
+          "required": false,
+          "description": "Figma Button Default/Action/Muted property에 매핑됩니다. Muted는 실제 코드에서 disabled=true로 처리합니다."
+        },
+        {
+          "name": "highlight",
+          "type": "ListItemHighlight",
+          "required": false,
+          "description": "Figma ListType Emphasized/TimerOn에 매핑되는 실제 코드 prop. 배경, 상하 border, timer bar, topSlot을 제어합니다."
+        }
+      ],
+      "variants": [
+        "Divider=On",
+        "Divider=Off",
+        "Button=Default",
+        "Button=Action",
+        "Button=Muted",
+        "Badge=on",
+        "Badge=off",
+        "ListType=Default",
+        "ListType=Emphasized",
+        "ListType=TimerOn"
+      ],
+      "examples": [
+        "Figma Divider=On/Off는 현재 ListItem 코드에서 지원하지 않으며 parent List/ListGroup 책임으로 설계해야 합니다.",
+        "Figma Button=Default는 button.variant='default', disabled=false로 매핑합니다.",
+        "Figma Button=Action은 button.variant='action', disabled=false로 매핑합니다.",
+        "Figma Button=Muted는 button.variant='default', disabled=true로 매핑합니다.",
+        "Figma Badge=on은 현재 Code Connect에서 badge='1단계' 정적 placeholder로 매핑합니다.",
+        "Figma ListType=Default는 highlight 없이 사용합니다.",
+        "Figma ListType=Emphasized는 highlight.bgClassName과 borderClassName을 사용합니다.",
+        "Figma ListType=TimerOn은 highlight.timerBarClassName과 topSlot을 함께 사용합니다."
+      ],
+      "usage": "ListItem은 Icon, Title, Detail, Button 영역으로 구성됩니다. guide node 8978:11053 기준 Icon은 좌측 고정 영역, Title은 중심 텍스트 영역, Detail은 보상/설명 영역, Button은 우측 CTA 영역으로 구분됩니다. Divider는 행 사이 구분선으로 사용되지만 현재 실제 코드에서는 ListItem이 직접 그리지 않습니다. Default는 일반 행, Emphasized는 강조 배경과 상하 border가 필요한 행, TimerOn은 상단 타이머 바와 강조 본문이 필요한 행에 사용합니다. 하나의 바텀시트 영역에서는 최대 1개의 미션만 강조합니다. 강조 미션은 최상단 배치를 권장하며, 두 번째 이후 위치에 둘 경우 바로 위 미션의 divider는 제거합니다. 버튼 Muted 상태는 disabled 상태로 해석합니다. 재화를 즉시 받을 수 있으면 Action 버튼을 쓰고 리스트 최상단에 둡니다. 미션 수행 가능 상태는 Default 버튼을 쓰고 기존 리스트 순서를 따릅니다. 진행했지만 완료되지 않은 상태는 기존 순서를 유지하고 Muted 버튼에 남은 시간을 02:59:59 형식으로 표시합니다. 보상 수령 완료 상태는 리스트 최하단으로 이동하고 '내일 가능' 같은 종료 문구를 표시합니다. Title은 2줄 표기를 금지하고 말줄임 처리합니다. 물은 재화량만 표기하고, 비료는 일반/고급 명칭과 수량을 함께 표기합니다. 보상은 고급, 일반, 물 순서로 나열합니다. 현재는 ListItem 단독 사용만 가능하지만, GDS 보강 시에는 List parent가 divider, item spacing, list-level role, 전체 padding을 담당하도록 설계하는 것이 좋습니다.",
+      "codeUsage": {
+        "status": "Figma List/List/Maplestory node 11145:10085와 pattaya packages/game-design-system/src/components/ListItem 기준 사용법 및 보강 가이드입니다.",
+        "usageType": "partial-implementation-with-gds-work",
+        "implementationStatus": "partial",
+        "recommendedUsage": "현재 소비처에서는 import한 ListItem을 직접 렌더링합니다. 다만 Divider On/Off와 리스트 단위 간격은 실제 코드에 parent List가 없으므로 호출부에서 직접 처리해야 합니다. GDS 보강 시에는 List 또는 ListGroup root를 추가하고 List.Item = ListItem으로 노출하는 패턴을 권장합니다.",
+        "componentName": "ListItem",
+        "importPath": "import { ListItem, listItemHighlightOrangeWarm, withTimerBar, CountdownLabel } from '@wetripod/game-design-system'",
+        "api": [
+          "현재 구현: ListItem(props: ListItemProps)",
+          "ListItemProps: { icon: ReactNode; title: string; badge?: string | ListItemBadge; rewards?: ListItemReward[]; description?: string; button?: ListItemButtonProps; rightSlot?: ReactNode; detailSlot?: ReactNode; highlight?: ListItemHighlight; className?: string }",
+          "ListItemReward: { icon: ReactNode; text: string }",
+          "ListItemButtonProps: { label: ReactNode; variant?: 'default' | 'action'; disabled?: boolean; onClick?: () => void }",
+          "ListItemHighlight: { bgClassName: string; borderClassName: string; outerBorderClassName?: string; timerBarClassName?: string; topSlot?: ReactNode }",
+          "권장 보강 API: <List divider><List.Item ... /></List>",
+          "권장 보강 API 대안: <ListGroup divider><ListGroup.Item ... /></ListGroup>"
+        ],
+        "figmaContract": [
+          "Figma component set: List/List/Maplestory node 11145:10085.",
+          "Figma properties: Divider='On' | 'Off', Button='Default' | 'Action' | 'Muted', Badge='on' | 'off', ListType='Default' | 'Emphasized' | 'TimerOn'.",
+          "Figma guide node 8978:11053 기준 구성 요소는 Icon, Divider, Title, Detail, Button입니다.",
+          "Figma responsive guide node 11245:16998 기준 기본 디바이스 iPhone 13/14 width 390px, 최소 디바이스 Galaxy S9 width 360px, 특수 디바이스 Z Fold 5 width 320px 예시를 확인했습니다.",
+          "Figma responsive guide node 11245:16998 기준 390px/360px에서는 Title 18px, Detail 14px, Icon 42px이고, 320px에서는 Title 16px, Detail 14px, Icon 40px입니다.",
+          "Figma published variants는 Code Connect 주석 기준 18개이며 ListType 3개, Button 3개, Badge 2개, Divider 일부 조합을 포함합니다.",
+          "Divider On/Off는 Figma contract에 있지만 현재 ListItem 코드 미지원입니다."
+        ],
+        "currentCode": [
+          "pattaya GDS top-level export에는 ListItem이 있고 parent List 컴포넌트는 없습니다.",
+          "ListItem.figma.tsx에 Divider: On / Off → 코드 미지원 (부모 List 위젯 책임)이라고 명시되어 있습니다.",
+          "ListItem은 icon/title/badge/rewards/description/button/rightSlot/detailSlot/highlight/className props를 받습니다.",
+          "ListItem Button Muted는 별도 variant가 아니라 button.disabled=true로 표현합니다.",
+          "ListType=Emphasized와 TimerOn은 highlight prop으로 표현합니다.",
+          "CountdownLabel은 프레젠테이션 전용이며 시간 계산/틱은 부모에서 처리합니다.",
+          "ListItem.tsx 현재 구현은 root px-4, icon container size 48px, title text-lg(18px), detail text-sm(14px), button width 84px를 고정 사용합니다.",
+          "ListItem.stories.tsx에는 Render / Responsive (390 · 360 · 320) 비교가 있지만, ListItem 컴포넌트 본체에는 320px 전용 Title 16px/Icon 40px breakpoint 로직이 없습니다."
+        ],
+        "gaps": [
+          "parent List/ListGroup 컴포넌트가 없어 Divider On/Off를 GDS API로 제어할 수 없습니다.",
+          "list-level spacing, padding, role, item separator, item grouping 규칙이 컴포넌트 API로 고정되어 있지 않습니다.",
+          "top-level export 이름 List는 이미 icons/color/List 아이콘 export와 충돌 가능성이 있습니다.",
+          "Figma master에 badgeText, rewards, description, title text property가 없어 Code Connect가 정적 placeholder를 사용합니다.",
+          "TimerOn의 시간 문자열 계산은 GDS가 아니라 소비처 훅 책임입니다.",
+          "Figma responsive guide node 11245:16998의 320px 특수 디바이스 규칙(Title 16px, Icon 40px, 좁은 content width)이 실제 ListItem API/스타일로 고정되어 있지 않습니다."
+        ],
+        "recommendedGdsWork": [
+          "List 또는 ListGroup root 컴포넌트를 추가합니다. top-level List 이름은 icon List export와 충돌 여부를 먼저 확인합니다.",
+          "기존 ListItem direct export는 호환성을 위해 유지합니다.",
+          "List.Item = ListItem compound export를 제공합니다.",
+          "Divider On/Off는 parent List/ListGroup prop으로 이동합니다.",
+          "List root에서 role='list', List.Item에서 role='listitem' 등 접근성 기본값을 검토합니다.",
+          "List root에서 item gap, divider inset, padding, background를 통제합니다.",
+          "List root 또는 정렬 유틸에서 강조 미션 최상단 배치, 완료 미션 최하단 이동, 강조 미션 직전 divider 제거 규칙을 지원합니다.",
+          "ListItem/Button 매핑 레이어에서 Figma Muted 상태를 button.disabled=true로 일관되게 변환합니다.",
+          "Responsive List/ListItem 보강 시 390px/360px/320px 기준을 parent List 또는 CSS breakpoint에서 처리합니다.",
+          "320px 특수 디바이스에서는 Title 16px, Icon 40px, 더 좁은 content 영역을 지원해야 합니다. 390px/360px에서는 Title 18px, Detail 14px, Icon 42px 기준을 유지합니다.",
+          "현재 ListItem의 고정 size 48px 아이콘 컨테이너와 text-lg 타이틀이 Figma responsive guide와 맞는지 재검토합니다.",
+          "Code Connect를 List root 기준으로 보강해 Divider property가 실제 API에 매핑되도록 수정합니다.",
+          "Figma master에 badgeText, title, reward text, description text property를 추가하면 Code Connect placeholder를 제거합니다."
+        ],
+        "migrationNotes": [
+          "기존 <ListItem /> 소비처는 그대로 유지합니다.",
+          "새 parent가 추가되면 반복 리스트는 <List><List.Item /></List> 또는 <ListGroup><ListGroup.Item /></ListGroup>로 점진 이전합니다.",
+          "만약 top-level List 이름이 아이콘 export와 충돌한다면 parent 컴포넌트명은 ListGroup을 우선 검토합니다."
+        ],
+        "whenToUse": [
+          "미션, 혜택, 보상, 할 일처럼 동일 구조의 행을 반복해서 보여줄 때 사용합니다.",
+          "단일 행만 필요하거나 현재 GDS 구현만 사용할 때는 ListItem을 직접 사용합니다.",
+          "행 사이 divider, 리스트 padding, grouping 규칙이 필요한 화면은 parent List/ListGroup 보강 후 사용하는 것이 좋습니다.",
+          "행 강조가 필요한 경우 highlight prop을 사용합니다.",
+          "타이머 바가 필요한 경우 highlight.topSlot과 timerBarClassName을 사용하고 시간 계산은 호출부에서 처리합니다.",
+          "재화를 즉시 받을 수 있는 미션은 Action 버튼으로 표시하고 리스트 최상단에 배치합니다.",
+          "미션 수행이 가능한 상태는 Default 버튼을 사용하고 정의된 리스트 순서를 유지합니다.",
+          "미션을 진행했지만 아직 완료되지 않은 상태는 Muted 버튼을 사용하고 버튼 텍스트에 02:59:59 같은 남은 시간을 표시합니다.",
+          "미션 완료 후 보상까지 수령한 상태는 리스트 최하단으로 이동하고 '내일 가능' 같은 종료 문구를 표시합니다.",
+          "특정 조건으로 수행 불가한 미션은 Muted 버튼을 사용하고 '주말만 가능'처럼 상황 안내 문구를 표시합니다.",
+          "제한 시간이 있는 강조 미션은 TimerOn 패턴으로 종료 시점을 안내합니다."
+        ],
+        "avoid": [
+          "Divider On/Off를 ListItem prop으로 가정하지 않습니다. 현재 실제 코드에는 divider prop이 없습니다.",
+          "Button='Muted'를 button.variant='muted'로 쓰지 않습니다. ListItemButtonVariant는 'default' | 'action'만 지원합니다.",
+          "Title을 2줄로 노출하지 않습니다. 긴 Title은 말줄임 처리합니다.",
+          "320px 화면에서 390px 레이아웃을 그대로 압축해 텍스트와 버튼이 겹치게 만들지 않습니다.",
+          "ListItem 반응형을 Modal처럼 전체 scale 축소로 처리한다고 가정하지 않습니다. Figma List guide는 Title/Icon 크기와 content 폭 조정을 따로 정의합니다.",
+          "하나의 바텀시트 영역에서 2개 이상의 미션을 강조하지 않습니다.",
+          "강조 미션을 두 번째 이후 위치에 배치하면서 바로 위 미션의 divider를 그대로 두지 않습니다.",
+          "재화 즉시 받기 액션을 default green 버튼으로만 처리하지 않습니다. Figma 표기 가이드 기준 Yellow/50 계열 Action 버튼을 사용합니다.",
+          "진행 중, 조건 미충족, 완료 후 대기 상태를 Action 버튼으로 표시하지 않습니다.",
+          "랜덤 보상을 표시할 때 최대 보상만 강조하는 표기는 가능하지만 지양합니다.",
+          "시간 계산 로직을 CountdownLabel 안에 기대하지 않습니다. CountdownLabel은 표시용입니다.",
+          "GDS 보강 전까지 List parent가 있다고 가정한 import { List } from '@wetripod/game-design-system' 사용법을 소비처에 안내하지 않습니다.",
+          "List 이름을 추가할 때 icon export와 충돌 가능성을 무시하지 않습니다."
+        ],
+        "notes": [
+          "Figma node 8978:11053 구조 가이드에서는 Icon, Divider, Title, Detail, Button 영역이 표시됩니다.",
+          "Figma node 11257:53529 표기 정책: Title은 공백 미포함 최대 12자, 공백 포함 최대 14자이며 공백은 최대 2번 가능합니다.",
+          "Figma node 11257:53529 표기 정책: Detail은 공백 미포함 최대 8자, 공백 포함 최대 10자이며 공백은 최대 2번 가능합니다.",
+          "Figma node 11257:53529 표기 정책: Button은 공백 미포함 최대 4자, 공백 포함 최대 5자이며 공백은 최대 1번 가능합니다.",
+          "Figma node 11257:53534 표기 정책: Title 2줄 표기는 금지하고 말줄임 처리합니다. 뱃지가 있는 경우 2줄을 넘지 않는 범위까지 글자를 표기한 뒤 말줄임 처리합니다.",
+          "Figma node 11257:53524 표기 정책: 물의 경우 재화량만 표기합니다.",
+          "Figma node 11257:53579 표기 정책: 물 고정 보상은 NNg, 랜덤 보상은 NN~NNg처럼 구간을 명시합니다.",
+          "Figma node 11257:53540 표기 정책: 비료의 경우 명칭을 입력하며 '일반 N개' 또는 '고급 N개' 형식으로 표기합니다.",
+          "Figma node 11257:53546 표기 정책: 제한이 없는 경우 미션 맥락에 따라 비워두기, '무제한', 또는 임의 텍스트 입력이 가능하며 공백 미포함 최대 8자입니다.",
+          "Figma node 11257:53582 표기 정책: 보상은 고급, 일반, 물 순서로 나열합니다.",
+          "Figma node 11257:53570 표기 정책: 재화를 즉시 받는 경우 Button 색상은 Yellow/50입니다.",
+          "Figma node 11257:53564 표기 정책: 미션 대기 시 위치 이동은 없습니다.",
+          "미션 강조 정책: 배경과 테두리를 적용해 강조할 수 있으며, 하나의 바텀시트 영역에서는 최대 1개의 미션만 강조합니다.",
+          "미션 강조 정책: 강조된 미션은 최상단 배치를 권장합니다. 두 번째 이후 위치에 배치할 경우 바로 위 미션의 divider는 제거합니다.",
+          "미션 강조 정책: 제한 시간이 있는 경우 타이머를 활용해 종료 시점을 안내합니다.",
+          "미션 강조 정책: 강조 배경 및 테두리 색상은 상황에 맞게 설정할 수 있습니다. 단, Figma에 정의되지 않은 새 토큰을 MCP 토큰으로 등록하지 않습니다.",
+          "미션 상태 정책: 재화를 즉시 받을 수 있으면 Action 버튼을 사용하고 해당 미션을 리스트 최상단에 배치합니다.",
+          "미션 상태 정책: 수행 가능 상태는 Default 버튼을 사용하며, 노출 순서는 하단에 정의된 리스트 순서를 따릅니다.",
+          "미션 상태 정책: 진행했지만 아직 완료되지 않은 상태는 기존 순서를 유지하고 Muted 버튼을 사용합니다. 버튼에는 다음 미션 진행까지 남은 시간을 02:59:59 형식으로 표시합니다.",
+          "미션 상태 정책: 미션을 완료하고 보상까지 모두 수령한 경우 해당 미션을 리스트 최하단으로 이동하고 '내일 가능' 같은 문구로 종료 상태를 안내합니다.",
+          "미션 상태 정책: 특정 조건으로 수행 불가능한 경우 Muted 버튼을 사용하며, 버튼 텍스트는 '주말만 가능'처럼 상황에 맞게 작성합니다. 이 예외 문구는 공백 제외 최대 6자입니다.",
+          "미션 횟수 정책: 하루에 가능한 횟수와 현재 완료 횟수를 함께 표기합니다. 예: 하루 1번 (0/1).",
+          "보상 표기 정책: 랜덤 보상은 구간을 명시합니다. 예: 10~50g, 일반 2~5개.",
+          "보상 표기 정책: 최대 보상을 강조하고 싶은 경우 최대 보상만 명시할 수 있으나 지양합니다. 예: 최대 고급 50개.",
+          "보상 표기 정책: 다른 타입의 보상이 2개인 경우 두 아이콘이 겹쳐있는 아이콘을 활용합니다.",
+          "문구 정책: 사용자의 행동과 시간을 명확하게 드러나도록 작성합니다.",
+          "문구 정책: 디바이스별 UI 차이, 미션명 길이, 뱃지 사용 등으로 문구가 2줄 이상이 될 경우 말줄임표를 사용해 1줄로 노출하되, 말줄임표 사용은 최소화합니다.",
+          "Figma responsive guide node 11245:16998: 반응형 대응은 사용자의 화면 크기나 기기 환경에 맞춰 레이아웃과 요소를 유연하게 최적화하여 일관된 경험을 제공하는 것을 목표로 합니다.",
+          "Figma responsive guide node 11245:16998: iPhone 13/14 기본 디바이스는 width 390px, Title 18px, Detail 14px, Icon 42px입니다.",
+          "Figma responsive guide node 11245:16998: Galaxy S9 최소 디바이스는 width 360px, Title 18px, Detail 14px, Icon 42px입니다.",
+          "Figma responsive guide node 11245:16998: Z Fold 5 특수 디바이스는 width 320px, Title 16px, Detail 14px, Icon 40px입니다.",
+          "Figma responsive guide node 11245:16998: 320px 예시에서는 ListItem width 320px, Item Content x=12 width=296, Divider x=12 width=296로 확인됩니다.",
+          "Figma styles confirmed for List component: Body 3/M Light-14, Body 1/M Light-18, Body 1/M Bold-18, Body 2/M Light-16.",
+          "ListItem root는 flex row, gap 8px, px 16px, 기본 py 10px이며 icon 영역은 48px 원형입니다.",
+          "highlight가 있으면 row py는 0이고 HighlightWrapper 내부에 border-t-2, border-b-2, py 18px가 적용됩니다."
+        ],
+        "screenGuides": [
+          {
+            "nodeId": "11245:16998",
+            "title": "Responsive Design",
+            "observations": [
+              "기본 디바이스 iPhone 13/14: width 390px, Title 18px, Detail 14px, Icon 42px",
+              "최소 디바이스 Galaxy S9: width 360px, Title 18px, Detail 14px, Icon 42px",
+              "특수 디바이스 Z Fold 5: width 320px, Title 16px, Detail 14px, Icon 40px",
+              "320px 예시에서 ListItem은 width 320px, Item Content x=12 width=296, Divider x=12 width=296로 표시됩니다."
+            ],
+            "guidance": [
+              "390px와 360px에서는 Title 18px, Detail 14px, Icon 42px 기준을 유지합니다.",
+              "320px 특수 디바이스에서는 Title을 16px로 줄이고 Icon을 40px로 줄입니다.",
+              "좁은 화면에서는 Title/Detail을 1줄 말줄임으로 유지하고 버튼 영역과 겹치지 않게 content width를 줄입니다.",
+              "현재 ListItem 구현은 320px 전용 breakpoint를 직접 갖고 있지 않으므로 GDS 보강 대상입니다."
+            ]
+          },
+          {
+            "nodeId": "11213:21062",
+            "title": "재화량 표기 예시",
+            "observations": [
+              "물 재화량 표기 예시: 10g, 10~30g, 최대 500g",
+              "비료 재화량 표기 예시: 일반 1개, 고급 2개, 고급 2~5개",
+              "혼합 재화량 표기 예시: 일반 1개, 1000g / 일반 1개, 고급 1개 / 고급 1개, 1000g"
+            ],
+            "guidance": [
+              "물은 단위 g만 붙이고 재화명 '물'은 반복하지 않습니다.",
+              "비료는 '일반' 또는 '고급' 타입과 수량을 같이 표기하고 '비료' 단어는 붙이지 않습니다.",
+              "서로 다른 보상이 2개이면 겹쳐진 복합 아이콘을 사용하고 고급, 일반, 물 순서로 나열합니다.",
+              "최대 보상만 노출하는 표기는 가능하지만 권장하지 않습니다."
+            ]
+          },
+          {
+            "nodeId": "11209:13334",
+            "title": "긴 문구 처리 예시",
+            "observations": [
+              "글자 수가 넘어가는 경우 Title과 Detail을 말줄임표로 1줄 처리합니다.",
+              "List Title을 2줄 이상으로 늘린 예시는 금지 케이스로 표시되어 있습니다.",
+              "확장된 첫 행은 122px 높이까지 커지지만 금지 예시로 취급합니다."
+            ],
+            "guidance": [
+              "Title과 Detail은 한 줄 유지가 원칙입니다.",
+              "디바이스 폭, 뱃지, 버튼 길이 때문에 영역이 부족하면 말줄임표를 사용합니다.",
+              "긴 문구를 노출해야 한다면 ListItem 높이를 늘리기보다 문구를 줄이거나 별도 상세 화면으로 이동합니다."
+            ]
+          },
+          {
+            "nodeId": "11213:26506",
+            "title": "횟수 제한 및 물 재화량 표기",
+            "observations": [
+              "물 재화량 표기: 1000g, 10~50g",
+              "횟수 제한 없음 예시: '0회 구매', '일요일 자정 초기화', '주말마다 가능'",
+              "버튼 예시: 초대하기, 바로가기, 주말만 가능"
+            ],
+            "guidance": [
+              "횟수 제한이 없는 경우에도 화면 맥락에 맞는 보조 문구를 Detail 영역에 표시할 수 있습니다.",
+              "조건 불가 상태는 Muted 버튼으로 표시하고 '주말만 가능' 같은 짧은 안내 문구를 사용합니다.",
+              "즉시 이동 가능한 행은 Default 버튼으로 바로가기/초대하기 같은 행동을 표시합니다."
+            ]
+          },
+          {
+            "nodeId": "11213:30503",
+            "title": "미션 상태별 버튼 및 정렬",
+            "observations": [
+              "미션이 가능한 경우: '매일 출석하기'는 Action 버튼 '받기', '오늘의 특가 구경하기'는 Default 버튼 '구경하기'로 표시됩니다.",
+              "미션 진행 대기중인 경우: 버튼 영역에 02:59:59를 표시합니다.",
+              "미션 진행이 완료되거나 불가능한 경우: '내일 가능', '주말만 가능', '0회 구매' 같은 상태 문구를 표시합니다."
+            ],
+            "guidance": [
+              "즉시 받을 수 있는 보상은 Action 버튼을 사용하고 리스트 최상단에 배치합니다.",
+              "진행 대기 상태는 기존 순서를 유지하고 Muted 버튼에 남은 시간을 표시합니다.",
+              "완료/불가 상태는 Muted 버튼과 상태 문구를 사용하며 완료 수령한 미션은 하단으로 이동합니다."
+            ]
+          },
+          {
+            "nodeId": "11316:28203",
+            "title": "강조 미션 및 divider 예시",
+            "observations": [
+              "TimerOn 강조 행은 상단 타이머 바와 강조 배경/테두리를 함께 사용합니다.",
+              "강조 미션 2개 사용은 지양 케이스로 표시되어 있습니다.",
+              "강조 미션이 중간에 위치할 경우 바로 위 divider 제거가 필요하다고 표시되어 있습니다."
+            ],
+            "guidance": [
+              "하나의 바텀시트 영역에서는 강조 미션을 최대 1개만 사용합니다.",
+              "강조 미션은 최상단 배치를 권장합니다.",
+              "강조 미션을 두 번째 이후에 배치해야 한다면 바로 위 ListItem의 divider를 제거합니다.",
+              "시간 제한 혜택은 TimerOn 패턴으로 남은 시간을 상단 바에 표시합니다."
+            ]
+          }
+        ],
+        "sourceRefs": [
+          "packages/game-design-system/src/components/ListItem/ListItem.tsx",
+          "packages/game-design-system/src/components/ListItem/ListItem.types.ts",
+          "packages/game-design-system/src/components/ListItem/ListItem.figma.tsx",
+          "packages/game-design-system/src/components/ListItem/listItemHighlightPresets.tsx",
+          "packages/game-design-system/src/stories/ListItem.stories.tsx",
+          "packages/game-design-system/src/index.ts"
+        ],
+        "flatPattern": {
+          "name": "현재 ListItem 직접 사용",
+          "description": "현재 GDS 코드에서 바로 사용할 수 있는 실제 패턴입니다. Divider는 호출부 또는 임시 wrapper에서 처리해야 합니다.",
+          "example": "import { ListItem } from '@wetripod/game-design-system';\n\n<ListItem\n  icon={<MissionIcon />}\n  title=\"물 주기\"\n  badge=\"1단계\"\n  rewards={[{ icon: <WaterIcon />, text: '10g' }]}\n  description=\"하루 1번 (0/1)\"\n  button={{\n    label: '받기',\n    variant: 'action',\n    onClick: handleReceive,\n  }}\n/>\n\n<ListItem\n  icon={<MissionIcon />}\n  title=\"비료 받기\"\n  rewards={[{ icon: <FertilizerIcon />, text: '일반 2~5개' }]}\n  description=\"하루 1번 (0/1)\"\n  button={{\n    label: '02:59:59',\n    variant: 'default',\n    disabled: true,\n  }}\n/>\n\n<ListItem\n  icon={<MissionIcon />}\n  title=\"출석하기\"\n  rewards={[{ icon: <WaterIcon />, text: '10~50g' }]}\n  description=\"하루 1번 (0/1)\"\n  button={{\n    label: '주말만 가능',\n    variant: 'default',\n    disabled: true,\n  }}\n/>"
+        },
+        "compoundPattern": {
+          "name": "권장 GDS 보강 후 List compound 패턴",
+          "description": "아직 실제 GDS에 없는 보강 목표 패턴입니다. parent가 divider, spacing, role을 담당하고 기존 ListItem을 List.Item으로 노출합니다.",
+          "example": "import { List } from '@wetripod/game-design-system';\n\n<List divider>\n  <List.Item\n    icon={<MissionIcon />}\n    title=\"타이틀 입력\"\n    rewards={[{ icon: <WaterIcon />, text: 'N개' }]}\n    description=\"하루 N번(0/N)\"\n    button={{ label: '구경하기', variant: 'default', onClick: handleClick }}\n  />\n  <List.Item\n    icon={<MissionIcon />}\n    title=\"타이틀 입력\"\n    badge=\"1단계\"\n    rewards={[{ icon: <WaterIcon />, text: 'N개' }]}\n    description=\"하루 N번(0/N)\"\n    button={{ label: '구경하기', variant: 'action', onClick: handleClick }}\n  />\n</List>"
+        }
+      }
+    },
+    {
+      "name": "Toast/Item",
+      "aliases": ["RewardToast"],
+      "description": "재화 보상 획득 정보를 정사각형 토스트로 표시하는 컴포넌트. Figma component set 1157:2871의 이름은 Toast/Item이며, pattaya packages/game-design-system 코드에서는 RewardToast로 구현되어 있습니다.",
+      "props": [
+        {
+          "name": "Size",
+          "type": "'Default' | 'Small'",
+          "required": false,
+          "description": "Figma component set 1157:2871에서 확인된 variant입니다. 현재 RewardToast 코드에는 size prop이 없고 두 variant 모두 150px 정사각 컨테이너를 사용합니다."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode | ReactNode[]",
+          "required": true,
+          "description": "RewardToast 코드 prop. 단일 보상은 ReactNode 1개, 2개 보상은 ReactNode[]로 전달하면 아이콘을 대각선으로 겹쳐 표시합니다."
+        },
+        {
+          "name": "rewards",
+          "type": "{ title: string; amount: number; suffix: string }[]",
+          "required": true,
+          "description": "RewardToast 코드 prop. 표시할 보상명, 수량, 단위를 전달합니다."
+        },
+        {
+          "name": "showRewardToast.rewards",
+          "type": "RewardInput[]",
+          "required": true,
+          "description": "useRewardToast 훅의 입력. iconType 또는 imageUrl 기반 보상 배열을 전달합니다."
+        },
+        {
+          "name": "showRewardToast.duration",
+          "type": "number",
+          "required": false,
+          "description": "useRewardToast 훅의 선택 입력. 기본값은 3000ms입니다."
+        }
+      ],
+      "variants": ["Default", "Small"],
+      "examples": [
+        "Figma Size=Default: 단일 아이콘과 단일 보상 텍스트 예시 물 30g을 표시합니다.",
+        "Figma Size=Small: 복합 아이콘과 2줄 보상 텍스트 예시 물 80g, 일반비료 1개를 표시합니다.",
+        "RewardToast 직접 사용 시 icon과 rewards를 직접 구성합니다.",
+        "useRewardToast 사용 시 showRewardToast({ rewards, duration })를 호출합니다.",
+        "iconType 기반 rewards는 코드에서 물 → 강아지 → 일반비료 → 비료세트 → 고급비료 순으로 정렬되고, 마지막 항목이 시각적으로 앞에 렌더링됩니다."
+      ],
+      "usage": "정사각형 형태로 구성되며 재화 아이콘과 함께 재화량 + 단위를 함께 표기합니다. '물 30g', '일반비료 10개'와 같이 보상의 종류와 수량을 명확하게 전달합니다. 2개의 재화를 동시에 보여주는 경우 금액이 높은 재화를 앞쪽에 배치합니다. 화면 중앙에서 나타나고 기본적으로 3초간 노출된 후 자동으로 사라집니다. 유지 시간 종료 시 서서히 투명해지며(Fade Out) 사라집니다. 다른 모든 UI 위에 최상위 레이어로 표시되어 노출 중에는 그 위에 다른 UI 요소가 올라올 수 없습니다. 화면 내 어느 영역을 터치할 시 즉시 사라지지만 추가 액션은 발생하지 않습니다. 토스트가 연속으로 발생하는 경우 중복 노출은 허용하지 않으며, 새로운 토스트가 표시되면 기존 토스트를 즉시 종료하고 교체하여 동시에 여러 개의 토스트가 화면에 쌓이지 않도록 합니다. 2개 초과 보상을 한 번에 노출하지 않습니다.",
+      "codeUsage": {
+        "status": "Figma Toast/Item node 1157:2871은 pattaya packages/game-design-system/src/components/Toast/RewardToast.figma.tsx에서 RewardToast로 Code Connect 매핑되어 있습니다.",
+        "usageType": "overlay-hook-first",
+        "recommendedUsage": "실제 페이지에서는 RewardToast를 직접 배치하기보다 useRewardToast 훅의 showRewardToast({ rewards, duration })를 우선 사용합니다. 훅이 overlay, 자동 닫힘, 중복 교체, 보상 정렬, fade in/out을 처리합니다.",
+        "componentName": "RewardToast",
+        "importPath": "import { RewardToast, useRewardToast, ICON_TYPE } from '@wetripod/game-design-system'",
+        "prerequisites": [
+          "앱 루트 또는 해당 subtree에 @wetripod/game-design-system의 OverlayProvider가 렌더링되어 있어야 합니다.",
+          "패키지 스타일이 로드되어 있어야 합니다. 일반적으로 앱 entry에서 @wetripod/game-design-system/index.css를 포함합니다."
+        ],
+        "api": [
+          "useRewardToast(): { showRewardToast, hideRewardToast }",
+          "showRewardToast({ rewards, duration = 3000 })",
+          "RewardInput with iconType: { iconType: ICON_TYPE.*, title: string, amount: number }",
+          "RewardInput with imageUrl: { imageUrl: string, title: string, amount: number, suffix: string, width?: number, height?: number }",
+          "RewardToast direct props: { icon: ReactNode | ReactNode[], rewards: { title: string; amount: number; suffix: string }[] }"
+        ],
+        "whenToUse": [
+          "게임/알팜 보상 획득 후 화면 중앙에 자동으로 사라지는 보상 토스트를 띄울 때 useRewardToast를 사용합니다.",
+          "Storybook, 문서, 정적 미리보기처럼 overlay 동작이 필요 없는 경우에만 RewardToast를 직접 렌더링합니다.",
+          "커스텀 이미지 보상은 imageUrl 입력을 사용합니다."
+        ],
+        "avoid": [
+          "GDS 패키지 기준으로 ItemToast를 import하지 않습니다. ItemToast는 apps/alwayz-alfarm-v2의 로컬 shared UI에 존재하는 별도 컴포넌트입니다.",
+          "페이지에서 여러 RewardToast를 직접 map으로 쌓지 않습니다. showRewardToast가 기존 토스트를 교체합니다.",
+          "imageUrl 보상은 자동 정렬되지 않으므로 우선순위가 중요하면 호출부에서 순서를 직접 보장합니다."
+        ],
+        "notes": [
+          "GDS 코드 기준 이름은 RewardToast입니다. ItemToast는 apps/alwayz-alfarm-v2의 로컬 shared UI에도 존재하므로 GDS 패키지 가이드로 사용하지 않습니다.",
+          "직접 렌더링 props: icon: ReactNode | ReactNode[], rewards: { title: string; amount: number; suffix: string }[].",
+          "권장 호출 방식은 useRewardToast 훅입니다. showRewardToast({ rewards, duration })는 overlay를 열고 3초 기본 노출, 중복 교체, fade 동작을 처리합니다.",
+          "ICON_TYPE: WATER='water', FERTILIZER='fertilizer', ADVANCED_FERTILIZER='advancedFertilizer', FERTILIZER_SET='fertilizerSet', PUPPY='puppy'.",
+          "iconType 기반 rewards는 자동 정렬됩니다. 코드 기준 배열은 낮은 우선순위부터 물 → 강아지 → 일반비료 → 비료세트 → 고급비료 순이며, 마지막 항목이 시각적으로 앞에 렌더링됩니다.",
+          "imageUrl 보상이 포함된 경우 자동 정렬하지 않고 전달 순서 그대로 렌더링합니다.",
+          "RewardToast overlay z-index는 Z_INDEX.rewardToast=999999입니다."
+        ],
+        "sourceRefs": [
+          "packages/game-design-system/src/components/Toast/RewardToast.tsx",
+          "packages/game-design-system/src/components/Toast/useRewardToast.tsx",
+          "packages/game-design-system/src/components/Toast/RewardToast.figma.tsx",
+          "packages/game-design-system/src/stories/RewardToast.stories.tsx",
+          "packages/game-design-system/src/components/Overlay/OverlayProvider.tsx"
+        ],
+        "flatPattern": {
+          "name": "RewardToast 직접 렌더링",
+          "description": "표시용 컴포넌트를 직접 렌더링하는 패턴입니다. overlay, 자동 닫힘, 중복 교체가 필요하면 useRewardToast 패턴을 사용합니다.",
+          "example": "import { RewardToast, Water1, FertilizerGeneralOff } from '@wetripod/game-design-system';\n\n<RewardToast\n  icon={<Water1 width={78} height={78} />}\n  rewards={[{ title: '물', amount: 30, suffix: 'g' }]}\n/>\n\n<RewardToast\n  icon={[\n    <Water1 key=\"water\" width={56} height={56} />,\n    <FertilizerGeneralOff key=\"fertilizer\" width={56} height={56} />,\n  ]}\n  rewards={[\n    { title: '물', amount: 80, suffix: 'g' },\n    { title: '일반비료', amount: 1, suffix: '개' },\n  ]}\n/>"
+        },
+        "compoundPattern": {
+          "name": "useRewardToast overlay 패턴",
+          "description": "실제 화면에서는 훅을 통해 overlay에 RewardToast를 띄우는 패턴을 우선 사용합니다. 기본 duration, 중복 방지, 보상 정렬, fade in/out을 훅이 처리합니다.",
+          "example": "import { useRewardToast, ICON_TYPE } from '@wetripod/game-design-system';\n\nconst { showRewardToast, hideRewardToast } = useRewardToast();\n\nshowRewardToast({\n  rewards: [\n    { iconType: ICON_TYPE.WATER, title: '물', amount: 30 },\n  ],\n});\n\nshowRewardToast({\n  rewards: [\n    { iconType: ICON_TYPE.WATER, title: '물', amount: 80 },\n    { iconType: ICON_TYPE.ADVANCED_FERTILIZER, title: '고급비료', amount: 1 },\n  ],\n  duration: 3000,\n});\n\nhideRewardToast();"
+        }
+      }
+    },
+    {
+      "name": "TextToast",
+      "description": "짧은 텍스트 메시지를 화면 상단 토스트로 표시하는 컴포넌트. Figma component set Toast/Text node 1263:4005와 guide node 8957:44304에서 확인된 메타데이터입니다.",
+      "props": [
+        {
+          "name": "message",
+          "type": "string",
+          "required": true,
+          "description": "Figma Text#8957:0 텍스트 property에 매핑되는 메시지. 한 문장 내외의 짧고 명확한 문구를 사용하며 공백 미포함 최대 18자 이내를 권장합니다."
+        },
+        {
+          "name": "variant",
+          "type": "'light' | 'dark'",
+          "required": false,
+          "description": "Figma Type variant의 Light/Dark를 코드 API에서 lower-case variant로 매핑합니다."
+        },
+        {
+          "name": "description",
+          "type": "string | boolean",
+          "required": false,
+          "description": "Figma Description variant의 on/off에 매핑됩니다. 설명 텍스트가 필요한 경우 string으로 전달하고, 없는 경우 생략하거나 false로 처리합니다."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode | boolean",
+          "required": false,
+          "description": "Figma Icon variant의 on/off에 매핑됩니다. 아이콘이 필요한 경우 ReactNode로 전달하고, 없는 경우 생략하거나 false로 처리합니다."
+        }
+      ],
+      "variants": ["Type=Light", "Type=Dark", "Description=on", "Description=off", "Icon=on", "Icon=off"],
+      "examples": [
+        "Type=Light, Description=off, Icon=off: 기본 Light 텍스트 토스트.",
+        "Type=Light, Description=off, Icon=on: 성공/결과 아이콘과 함께 표시하는 Light 토스트.",
+        "Type=Light, Description=on, Icon=on: 아이콘, 메시지, 보조 설명을 함께 표시하는 Light 토스트.",
+        "Type=Dark 조합도 Light와 동일하게 Description/Icon on/off 변형이 확인됐습니다."
+      ],
+      "usage": "한 문장 내외의 짧고 명확한 문구를 사용합니다. 메시지는 공백 미포함 최대 18자 이내 작성을 권장합니다. 화면 상단에서 부드럽게 올라오며(Fade + Slide Up) 나타나고, 기본적으로 약 2~3초간 노출된 후 자동으로 사라집니다. 메시지 길이에 따라 최대 4초 이내에서 노출 시간이 조절되며, 사용자가 별도의 행동을 하지 않아도 유지 시간 종료 시 서서히 투명해지며(Fade Out) 사라집니다. 다른 모든 UI 위에 최상위 레이어로 표시되어 노출 중에는 그 위에 다른 UI 요소가 올라올 수 없습니다. 화면 내 어느 영역을 터치할 시 즉시 사라지지만 추가 액션은 발생하지 않습니다. 토스트가 연속으로 발생하는 경우 중복 노출은 허용하지 않으며, 새로운 토스트가 표시되면 기존 토스트를 즉시 종료하고 교체하여 동시에 여러 개의 토스트가 화면에 쌓이지 않도록 합니다.",
+      "codeUsage": {
+        "status": "Figma component set 1263:4005에서 Text, Type, Description, Icon property가 확인됐고, pattaya game-design-system 코드에서 TextToast/useTextToast export가 확인됐습니다.",
+        "usageType": "overlay-hook-first",
+        "recommendedUsage": "실제 페이지에서는 TextToast를 직접 배치하기보다 useTextToast 훅의 showTextToast/showSuccessToast/showFailToast를 우선 사용합니다. 훅이 overlay, duration 계산, 중복 교체, fade + slide up 모션을 처리합니다.",
+        "componentName": "TextToast",
+        "importPath": "import { TextToast, useTextToast, TOAST_VARIANT } from '@wetripod/game-design-system'",
+        "prerequisites": [
+          "앱 루트 또는 해당 subtree에 @wetripod/game-design-system의 OverlayProvider가 렌더링되어 있어야 합니다.",
+          "패키지 스타일이 로드되어 있어야 합니다. 일반적으로 앱 entry에서 @wetripod/game-design-system/index.css를 포함합니다."
+        ],
+        "api": [
+          "useTextToast(): { showTextToast, hideTextToast, showSuccessToast, showFailToast }",
+          "showTextToast({ message, description?, variant?, icon?, duration? })",
+          "showSuccessToast(message, options?)",
+          "showFailToast(message, options?)",
+          "TextToast direct props: { message, description?, variant?, icon? }",
+          "TOAST_VARIANT.light | TOAST_VARIANT.dark"
+        ],
+        "whenToUse": [
+          "사용자의 행동 결과를 화면 상단에 짧게 알릴 때 useTextToast를 사용합니다.",
+          "성공/실패 결과는 showSuccessToast/showFailToast를 우선 사용합니다.",
+          "Storybook, 문서, 정적 미리보기처럼 overlay 동작이 필요 없는 경우에만 TextToast를 직접 렌더링합니다."
+        ],
+        "avoid": [
+          "페이지 레이아웃 안에 TextToast를 직접 고정 배치하지 않습니다. 실제 화면 노출은 useTextToast가 overlay로 처리합니다.",
+          "긴 문구를 넣지 않습니다. 메시지는 공백 미포함 최대 18자 이내를 권장합니다.",
+          "여러 TextToast를 동시에 쌓지 않습니다. useTextToast는 기존 토스트를 교체합니다."
+        ],
+        "notes": [
+          "확정 Figma properties: Text#8957:0, Type='Light' | 'Dark', Description='on' | 'off', Icon='on' | 'off'.",
+          "Code Connect 기준 Type=Light/Dark는 variant='light' | 'dark'로 매핑합니다.",
+          "message는 공백 미포함 최대 18자 이내를 권장합니다.",
+          "기본 노출 시간은 약 2~3초이며 메시지 길이에 따라 최대 4초 이내에서 조절합니다.",
+          "상단 최상위 레이어에 1개만 표시하고, 연속 발생 시 기존 토스트를 새 토스트로 교체합니다.",
+          "화면 터치 시 즉시 닫히지만 추가 액션은 발생하지 않습니다."
+        ],
+        "sourceRefs": [
+          "packages/game-design-system/src/components/Toast/TextToast.tsx",
+          "packages/game-design-system/src/components/Toast/useTextToast.tsx",
+          "packages/game-design-system/src/components/Toast/textToast.types.ts",
+          "packages/game-design-system/src/stories/TextToast.stories.tsx",
+          "packages/game-design-system/src/components/Overlay/OverlayProvider.tsx"
+        ],
+        "flatPattern": {
+          "name": "props 기반 TextToast",
+          "description": "Code Connect에서 확인된 import와 props를 그대로 사용하는 기본 패턴입니다. Figma Type/Description/Icon variant를 variant, description, icon props로 매핑합니다.",
+          "example": "import { TextToast } from '@wetripod/game-design-system';\n\n<TextToast variant=\"light\" message=\"저장 완료\" />\n<TextToast variant=\"light\" icon={<SuccessIcon />} message=\"보상 획득\" />\n<TextToast variant=\"dark\" message=\"연결 실패\" description=\"잠시 후 다시 시도해 주세요\" />"
+        },
+        "compoundPattern": {
+          "name": "useTextToast overlay 패턴",
+          "description": "실제 화면에서는 훅을 통해 overlay에 TextToast를 띄우는 패턴을 우선 사용합니다. 메시지 길이에 따른 duration 계산, 중복 교체, fade + slide up 모션을 훅이 처리합니다.",
+          "example": "import { useTextToast, TOAST_VARIANT } from '@wetripod/game-design-system';\n\nconst { showTextToast, showSuccessToast, showFailToast, hideTextToast } = useTextToast();\n\nshowTextToast({\n  variant: TOAST_VARIANT.light,\n  message: '저장 완료',\n});\n\nshowSuccessToast('보상 획득');\nshowFailToast('연결 실패', { description: '잠시 후 다시 시도해 주세요' });\nhideTextToast();"
+        }
+      }
     }
   ],
   "tokens": {
     "color": [
-      { "name": "gray-10", "value": "#F7F8F9", "description": "가장 밝은 회색. 페이지 배경, 비활성 영역에 사용." },
-      { "name": "gray-20", "value": "#E8EBED", "description": "구분선, 카드 테두리." },
-      { "name": "gray-50", "value": "#A9B0B8", "description": "비활성 텍스트, placeholder." },
-      { "name": "gray-90", "value": "#1A1D1F", "description": "본문 기본 텍스트." },
-      { "name": "primary", "value": "#3B82F6", "description": "주요 액션, 강조." },
-      { "name": "danger", "value": "#EF4444", "description": "삭제, 경고, 오류 상태." },
-      { "name": "success", "value": "#22C55E", "description": "성공, 완료 상태." }
+      {
+        "name": "Cool Gray/50",
+        "value": "#71737c",
+        "type": "COLOR",
+        "description": "Figma node 11257:52990에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "Cool Gray/99",
+        "value": "#f6f6fa",
+        "type": "COLOR",
+        "description": "Figma node 11257:52990에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "Label/Normal",
+        "value": "#30333d",
+        "type": "COLOR",
+        "description": "Figma node 11257:52990에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "Label/Alternative",
+        "value": "#9c9ea4",
+        "type": "COLOR",
+        "description": "Figma node 11257:52990에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "Common/100",
+        "value": "#ffffff",
+        "type": "COLOR",
+        "description": "Figma node 11257:52990에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "Static/White",
+        "value": "#ffffff",
+        "type": "COLOR",
+        "description": "Figma node 11257:52990에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "White",
+        "value": "#ffffff",
+        "type": "COLOR",
+        "description": "Figma Item Toast guide node 8971:11590에서 확인된 스타일 변수."
+      },
+      {
+        "name": "Static/Black",
+        "value": "#000000",
+        "type": "COLOR",
+        "description": "Figma color palette node 1225:40844에서 확인된 Semantic Color 변수."
+      },
+      {
+        "name": "Gray/GR-800",
+        "value": "#30333d",
+        "type": "COLOR",
+        "description": "Figma node 11257:52990에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "Gray/GR-600",
+        "value": "#5d5f68",
+        "type": "COLOR",
+        "description": "Figma Badge node 1163:16935에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "Status/Positive",
+        "value": "#3ab701",
+        "type": "COLOR",
+        "description": "Figma color palette node 1225:40844에서 확인된 Semantic Color 변수."
+      },
+      {
+        "name": "Status/Negative",
+        "value": "#fc3e49",
+        "type": "COLOR",
+        "description": "Figma color palette node 1225:40844에서 확인된 Semantic Color 변수."
+      },
+      {
+        "name": "Status/Cautionary",
+        "value": "#ff8d14",
+        "type": "COLOR",
+        "description": "Figma color palette node 1225:40844에서 확인된 Semantic Color 변수."
+      },
+      {
+        "name": "Label/Strong",
+        "value": "#000000",
+        "type": "COLOR",
+        "description": "Figma color palette node 1225:40844와 Badge node 1163:16935에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "Label/Disable",
+        "value": "#e2e2e7",
+        "type": "COLOR",
+        "description": "Figma color palette node 1225:40844에서 확인된 Semantic Color 변수."
+      },
+      {
+        "name": "Semantic/Label/Strong",
+        "value": "#000000",
+        "type": "COLOR",
+        "description": "Figma Badge node 1163:16935에서 확인된 스타일 변수."
+      },
+      {
+        "name": "Semantic/Label/Normal",
+        "value": "#171719",
+        "type": "COLOR",
+        "description": "Figma Badge node 1163:16935에서 확인된 스타일 변수."
+      },
+      {
+        "name": "Accent/Water",
+        "value": "#38c0f2",
+        "type": "COLOR",
+        "description": "Figma color palette node 1225:40844에서 확인된 Semantic Color 변수."
+      },
+      {
+        "name": "Accent/GeneralFertilizer",
+        "value": "#6cb41e",
+        "type": "COLOR",
+        "description": "Figma color palette node 1225:40844에서 확인된 Semantic Color 변수."
+      },
+      {
+        "name": "Accent/AdvancedFertilizer",
+        "value": "#ffad29",
+        "type": "COLOR",
+        "description": "Figma color palette node 1225:40844에서 확인된 Semantic Color 변수."
+      },
+      {
+        "name": "Red/30",
+        "value": "#ba030d",
+        "type": "COLOR",
+        "description": "Figma Badge node 1163:16935에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "Red/20",
+        "value": "#77030a",
+        "type": "COLOR",
+        "description": "Figma Badge node 1163:16935에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "Background/Normal/Normal",
+        "value": "#ffffff",
+        "type": "COLOR",
+        "description": "Figma Badge node 1163:16935에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "Semantic/Background/Normal/Normal",
+        "value": "#ffffff",
+        "type": "COLOR",
+        "description": "Figma Badge node 1163:16935에서 확인된 스타일 변수."
+      },
+      {
+        "name": "Black",
+        "value": "#000000",
+        "type": "COLOR",
+        "description": "Figma Badge node 1163:16935에서 확인된 스타일 변수."
+      },
+      {
+        "name": "GreenWarm/60",
+        "value": "#7fd323",
+        "type": "COLOR",
+        "description": "Figma node 11257:52990에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "Orange/50",
+        "value": "#ff8d14",
+        "type": "COLOR",
+        "description": "Figma node 11257:52990에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "Orange/60",
+        "value": "#ffa647",
+        "type": "COLOR",
+        "description": "Figma node 11257:52990에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "Yellow/50",
+        "value": "#ffca0f",
+        "type": "COLOR",
+        "description": "Figma node 11257:52990에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "퀵링크 아웃라인",
+        "value": "#363636",
+        "type": "COLOR",
+        "description": "Figma node 11257:52990에서 확인된 바인딩 변수."
+      }
+    ],
+    "spacing": [
+      {
+        "name": "SP-01",
+        "value": 2,
+        "type": "FLOAT",
+        "description": "Figma node 11257:52990에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "SP-04",
+        "value": 8,
+        "type": "FLOAT",
+        "description": "Figma node 11257:52990에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "RA-04",
+        "value": 12,
+        "type": "FLOAT",
+        "description": "Figma TextToast component node 1263:4005에서 확인된 radius 변수."
+      }
+    ],
+    "typography": [
+      {
+        "name": "Body 1/M Light-18",
+        "value": {
+          "fontFamily": "Maplestory OTF",
+          "fontStyle": "Light",
+          "fontSize": 18,
+          "fontWeight": 300,
+          "lineHeight": 1.399999976158142,
+          "letterSpacing": 0
+        },
+        "type": "FONT",
+        "description": "Figma node 11257:52990에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "Body 1/M Bold-18",
+        "value": {
+          "fontFamily": "Maplestory OTF",
+          "fontStyle": "Bold",
+          "fontSize": 18,
+          "fontWeight": 700,
+          "lineHeight": 1.399999976158142,
+          "letterSpacing": 0
+        },
+        "type": "FONT",
+        "description": "Figma node 11257:52990에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "Body 2/M Light-16",
+        "value": {
+          "fontFamily": "Maplestory OTF",
+          "fontStyle": "Light",
+          "fontSize": 16,
+          "fontWeight": 300,
+          "lineHeight": 1,
+          "letterSpacing": 0
+        },
+        "type": "FONT",
+        "description": "Figma node 11257:52990에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "Body 3/M Light-14",
+        "value": {
+          "fontFamily": "Maplestory OTF",
+          "fontStyle": "Light",
+          "fontSize": 14,
+          "fontWeight": 300,
+          "lineHeight": 1,
+          "letterSpacing": 0
+        },
+        "type": "FONT",
+        "description": "Figma node 11257:52990에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "Body 2/SemiBold-16",
+        "value": {
+          "fontFamily": "Pretendard Variable",
+          "fontStyle": "SemiBold",
+          "fontSize": 16,
+          "fontWeight": 600,
+          "lineHeight": 1.399999976158142,
+          "letterSpacing": -0.20000000298023224
+        },
+        "type": "FONT",
+        "description": "Figma node 11257:52990에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "Title 3/Bold-24",
+        "value": {
+          "fontFamily": "Pretendard Variable",
+          "fontStyle": "Bold",
+          "fontSize": 24,
+          "fontWeight": 700,
+          "lineHeight": 1.2000000476837158,
+          "letterSpacing": -0.20000000298023224
+        },
+        "type": "FONT",
+        "description": "Figma color palette node 1225:40844와 Badge node 1163:16935에서 확인된 텍스트 스타일."
+      },
+      {
+        "name": "Title 4/Bold-20",
+        "value": {
+          "fontFamily": "Pretendard Variable",
+          "fontStyle": "Bold",
+          "fontSize": 20,
+          "fontWeight": 700,
+          "lineHeight": 1.399999976158142,
+          "letterSpacing": -0.20000000298023224
+        },
+        "type": "FONT",
+        "description": "Figma Toast/Item component node 1157:2871에서 확인된 텍스트 스타일."
+      },
+      {
+        "name": "Body 2/Medium-16",
+        "value": {
+          "fontFamily": "Pretendard Variable",
+          "fontStyle": "Medium",
+          "fontSize": 16,
+          "fontWeight": 500,
+          "lineHeight": 1.399999976158142,
+          "letterSpacing": -0.20000000298023224
+        },
+        "type": "FONT",
+        "description": "Figma color palette node 1225:40844와 Badge node 1163:16935에서 확인된 텍스트 스타일."
+      },
+      {
+        "name": "Body 1/Meduim-18",
+        "value": {
+          "fontFamily": "Pretendard Variable",
+          "fontStyle": "Medium",
+          "fontSize": 18,
+          "fontWeight": 500,
+          "lineHeight": 1.399999976158142,
+          "letterSpacing": -0.20000000298023224
+        },
+        "type": "FONT",
+        "description": "Figma Button guide node 8477:7421에서 확인된 텍스트 스타일. Figma 원문 이름의 Meduim 표기를 그대로 유지합니다."
+      },
+      {
+        "name": "Body 1/Bold-18",
+        "value": {
+          "fontFamily": "Pretendard Variable",
+          "fontStyle": "Bold",
+          "fontSize": 18,
+          "fontWeight": 700,
+          "lineHeight": 1.399999976158142,
+          "letterSpacing": -0.20000000298023224
+        },
+        "type": "FONT",
+        "description": "Figma Toast/Item component node 1157:2871에서 확인된 텍스트 스타일."
+      },
+      {
+        "name": "Body 1/SemiBold-18",
+        "value": {
+          "fontFamily": "Pretendard Variable",
+          "fontStyle": "SemiBold",
+          "fontSize": 18,
+          "fontWeight": 600,
+          "lineHeight": 1.399999976158142,
+          "letterSpacing": -0.20000000298023224
+        },
+        "type": "FONT",
+        "description": "Figma Button guide node 8477:7421에서 확인된 텍스트 스타일."
+      },
+      {
+        "name": "Detail 1/SemiBold-12",
+        "value": {
+          "fontFamily": "Pretendard Variable",
+          "fontStyle": "SemiBold",
+          "fontSize": 12,
+          "fontWeight": 600,
+          "lineHeight": 1.5,
+          "letterSpacing": -0.20000000298023224
+        },
+        "type": "FONT",
+        "description": "Figma node 11257:52990에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "Detail 1/Medium-12",
+        "value": {
+          "fontFamily": "Pretendard Variable",
+          "fontStyle": "Medium",
+          "fontSize": 12,
+          "fontWeight": 500,
+          "lineHeight": 1.5,
+          "letterSpacing": -0.20000000298023224
+        },
+        "type": "FONT",
+        "description": "Figma node 11257:52990에서 확인된 바인딩 변수."
+      },
+      {
+        "name": "Detail 1/M Bold-12",
+        "value": {
+          "fontFamily": "Maplestory OTF",
+          "fontStyle": "Bold",
+          "fontSize": 12,
+          "fontWeight": 700,
+          "lineHeight": 1.2000000476837158,
+          "letterSpacing": 0
+        },
+        "type": "FONT",
+        "description": "Figma Badge node 1163:16935에서 확인된 텍스트 스타일."
+      },
+      {
+        "name": "Body 3/M Bold-14",
+        "value": {
+          "fontFamily": "Maplestory OTF",
+          "fontStyle": "Bold",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "lineHeight": 1,
+          "letterSpacing": 0
+        },
+        "type": "FONT",
+        "description": "Figma Badge node 1163:16935에서 확인된 텍스트 스타일."
+      },
+      {
+        "name": "Body 3/Medium-14",
+        "value": {
+          "fontFamily": "Pretendard Variable",
+          "fontStyle": "Medium",
+          "fontSize": 14,
+          "fontWeight": 500,
+          "lineHeight": 1.399999976158142,
+          "letterSpacing": -0.20000000298023224
+        },
+        "type": "FONT",
+        "description": "Figma Item Toast guide node 8971:11590에서 확인된 텍스트 스타일."
+      },
+      {
+        "name": "Title 3/M Bold-24",
+        "value": {
+          "fontFamily": "Maplestory OTF",
+          "fontStyle": "Bold",
+          "fontSize": 24,
+          "fontWeight": 700,
+          "lineHeight": 1,
+          "letterSpacing": 0
+        },
+        "type": "FONT",
+        "description": "Figma Button guide node 8477:7421에서 확인된 텍스트 스타일."
+      }
+    ],
+    "effect": [
+      {
+        "name": "iOS/Materials/Chrome",
+        "value": {
+          "type": "BACKGROUND_BLUR",
+          "radius": 64
+        },
+        "type": "EFFECT",
+        "description": "Figma node 11257:52990에서 확인된 바인딩 변수."
+      }
     ]
   },
-  "guidelines": [
-    { "id": "a11y-color-contrast", "title": "색상 대비 (접근성)", "content": "텍스트와 배경의 명도 대비는 WCAG AA 기준 최소 4.5:1을 만족해야 합니다. 큰 텍스트(18pt 이상)는 3:1까지 허용됩니다. gray-50은 본문 텍스트로 쓰지 말고 보조 정보에만 사용하세요." }
-  ]
+  "guidelines": []
 }
